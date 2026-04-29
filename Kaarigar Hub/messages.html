@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - KaarigarHub</title>
+    <!-- Import Google Font Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --terracotta: #C4622D;
+            --cream: #FDF6EC;
+            --cream-dark: #F5F0E8;
+            --forest-green: #2D5016;
+            --dark-bg: #1a1a1a;
+            --text-dark: #333333;
+            --text-muted: #777777;
+            --border-color: #eaeaea;
+            --light-bg: #ffffff;
+            --unread-bg: rgba(196, 98, 45, 0.05);
+        }
+
+        /* --- BASIC RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--light-bg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 15px 20px;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--terracotta);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-profile-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--forest-green);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* --- LAYOUT --- */
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0; /* Important for scrollable children in flexbox */
+            position: relative;
+        }
+
+        .left-panel {
+            width: 30%;
+            min-width: 300px;
+            max-width: 400px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .middle-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--cream-dark);
+            position: relative;
+        }
+
+        /* --- LEFT PANEL: CONVERSATION LIST --- */
+        .left-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .left-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .left-title-row h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .unread-badge-total {
+            background: var(--terracotta);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            outline: none;
+            background: #f9f9f9;
+        }
+
+        .search-box input:focus {
+            border-color: var(--terracotta);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 5px;
+        }
+
+        .filter-tab {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .filter-tab.active {
+            background: var(--terracotta);
+            color: #fff;
+        }
+
+        .filter-tab:not(.active):hover {
+            background: var(--light-bg);
+            border-color: var(--border-color);
+        }
+
+        .conv-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conv-card {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .conv-card:hover {
+            background: #f9f9f9;
+        }
+
+        .conv-card.active {
+            background: var(--unread-bg);
+        }
+
+        .conv-card.unread .conv-name {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .conv-card.unread .conv-preview-text {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .conv-avatar-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .conv-info {
+            flex: 1;
+            min-width: 0; /* needed for text-overflow to work in flex */
+        }
+
+        .conv-top-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .conv-name {
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conv-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .conv-product {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .conv-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .conv-preview-text {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 10px;
+        }
+
+        .conv-unread-badge {
+            background: var(--terracotta);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* --- MIDDLE PANEL: DEFAULT STATE --- */
+        .default-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .default-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .default-state h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .default-state p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* --- MIDDLE PANEL: ACTIVE CHAT --- */
+        .chat-view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            height: 100%;
+        }
+
+        .chat-view.active {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 5;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mobile-back-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding-right: 10px;
+        }
+
+        .chat-header-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chat-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+        }
+
+        .chat-header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-pill {
+            background: var(--cream);
+            border: 1px solid #dcd1c4;
+            padding: 4px 12px 4px 4px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            text-decoration: none;
+            color: var(--text-dark);
+        }
+
+        .product-pill img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .product-pill:hover {
+            background: #f5eedf;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            position: relative;
+        }
+
+        .menu-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-width: 150px;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 20;
+        }
+
+        .menu-dropdown.show {
+            display: flex;
+        }
+
+        .menu-dropdown a {
+            padding: 10px 15px;
+            font-size: 13px;
+            color: var(--text-dark);
+            transition: background 0.2s;
+        }
+
+        .menu-dropdown a:hover {
+            background: var(--light-bg);
+        }
+
+        .chat-messages-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .date-separator {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .date-separator span {
+            background: rgba(0,0,0,0.05);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bubble-text {
+            padding: 12px 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .msg-received {
+            align-self: flex-start;
+        }
+
+        .msg-received .bubble-text {
+            background: #fff;
+            color: #333;
+            border: 0.5px solid var(--border-color);
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .msg-sent {
+            align-self: flex-end;
+        }
+
+        .msg-sent .bubble-text {
+            background: var(--terracotta);
+            color: #fff;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .bubble-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .msg-sent .bubble-meta {
+            align-self: flex-end;
+        }
+
+        .msg-received .bubble-meta {
+            align-self: flex-start;
+        }
+
+        .read-receipt {
+            color: var(--terracotta);
+            font-weight: bold;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 18px 18px 18px 4px;
+            border: 0.5px solid var(--border-color);
+            margin-top: 5px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--terracotta);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .chat-input-wrapper {
+            background: #fff;
+            border-top: 1px solid var(--border-color);
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quick-replies-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .quick-replies-row::-webkit-scrollbar { display: none; }
+
+        .qr-chip {
+            padding: 6px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-dark);
+            white-space: nowrap;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .qr-chip:hover {
+            background: var(--cream);
+            border-color: var(--terracotta);
+            color: var(--terracotta);
+        }
+
+        .input-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            transition: color 0.2s;
+        }
+
+        .icon-btn:hover {
+            color: var(--terracotta);
+        }
+
+        .textarea-container {
+            flex: 1;
+            position: relative;
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .textarea-container:focus-within {
+            border-color: var(--terracotta);
+        }
+
+        .chat-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            resize: none;
+            max-height: 100px;
+            outline: none;
+            line-height: 1.4;
+        }
+
+        .emoji-btn-wrapper {
+            position: relative;
+        }
+
+        .emoji-picker {
+            position: absolute;
+            bottom: 50px;
+            left: 0;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            padding: 10px;
+            width: 200px;
+            display: none;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            z-index: 50;
+        }
+
+        .emoji-picker.show {
+            display: grid;
+        }
+
+        .emoji-item {
+            font-size: 20px;
+            text-align: center;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .emoji-item:hover {
+            background: var(--light-bg);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--terracotta);
+            color: #fff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #a85122;
+        }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 30px; right: 30px; background-color: var(--dark-bg); color: #ffffff; padding: 15px 25px; border-radius: 8px; font-weight: 500; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 3000; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); pointer-events: none; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 768px) {
+            .left-panel {
+                width: 100%;
+                max-width: none;
+            }
+            .middle-panel {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 20;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+            .middle-panel.mobile-active {
+                transform: translateX(0);
+            }
+            .mobile-back-btn {
+                display: block;
+            }
+            .product-pill span {
+                display: none; /* Hide text, just show image on mobile header */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo"><img src="images/Logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 8px;">KaarigarHub</a>
+        <div class="nav-right">
+            <a href="dashboard.html" id="nav-dashboard-link" style="display:none; font-size: 14px; font-weight: 500; color: var(--terracotta); text-decoration: underline;">Dashboard</a>
+            <a href="checkout.html" class="nav-cart" style="position:relative; margin-right: 15px; font-size: 24px; text-decoration: none; display:flex; align-items:center;">
+                🛒<span id="nav-cart-count" style="position:absolute; top:-5px; right:-10px; background:var(--terracotta); color:white; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+            </a>
+            <div class="user-profile-nav" id="user-profile-nav">
+                <span id="nav-user-name">You</span>
+                <div class="user-avatar" id="nav-user-avatar">Y</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+        
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="left-header">
+                <div class="left-title-row">
+                    <h1>Messages</h1>
+                    <div class="unread-badge-total" id="total-unread-badge">3 unread</div>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="conv-search" placeholder="Search conversations..." onkeyup="filterConversations()">
+                </div>
+                
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setFilter('all', this)">All</div>
+                    <div class="filter-tab" onclick="setFilter('buying', this)">Buying</div>
+                    <div class="filter-tab" onclick="setFilter('selling', this)">Selling</div>
+                </div>
+            </div>
+
+            <div class="conv-list" id="conv-list-container">
+                <!-- Conversations injected via JS -->
+            </div>
+        </div>
+
+        <!-- MIDDLE PANEL -->
+        <div class="middle-panel" id="middle-panel">
+            
+            <!-- Default State -->
+            <div class="default-state" id="default-state">
+                <div class="default-icon">💬</div>
+                <h2>Select a conversation to start messaging</h2>
+                <p>Connect directly with artisans and buyers</p>
+            </div>
+
+            <!-- Active Chat View -->
+            <div class="chat-view" id="active-chat-view">
+                
+                <!-- Header -->
+                <div class="chat-header">
+                    <div class="chat-header-left">
+                        <button class="mobile-back-btn" onclick="closeMobileChat()">←</button>
+                        <div class="conv-avatar-circle" id="chat-header-avatar" style="background:var(--terracotta);">PS</div>
+                        <div class="chat-header-info">
+                            <h2 id="chat-header-name">Priya Sharma</h2>
+                            <div class="chat-status" id="chat-header-status">
+                                <div class="online-dot"></div> Online
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-header-right">
+                        <a href="#" class="product-pill" id="chat-product-link">
+                            <img src="" id="chat-product-img" alt="Product">
+                            <span id="chat-product-name">Product Name</span>
+                            <span style="color:var(--terracotta);">→</span>
+                        </a>
+                        
+                        <div class="menu-btn" onclick="toggleMenu()">⋮
+                            <div class="menu-dropdown" id="chat-menu">
+                                <a href="#">View Profile</a>
+                                <a href="#">Block User</a>
+                                <a href="#" style="color:#e74c3c;">Report</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="chat-messages-area" id="chat-messages-area">
+                    <!-- Messages injected via JS -->
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typing-indicator">
+                    <span id="typing-name">Priya</span> is typing 
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="chat-input-wrapper">
+                    <div class="quick-replies-row" id="quick-replies-container">
+                        <!-- Chips injected via JS -->
+                    </div>
+                    
+                    <div class="input-bar">
+                        <button class="icon-btn" onclick="showToast('File sharing coming soon!')">📎</button>
+                        
+                        <div class="textarea-container">
+                            <div class="emoji-btn-wrapper">
+                                <button class="icon-btn" onclick="toggleEmojiPicker(event)">😊</button>
+                                <div class="emoji-picker" id="emoji-picker">
+                                    <div class="emoji-item" onclick="insertEmoji('😊')">😊</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🙏')">🙏</div>
+                                    <div class="emoji-item" onclick="insertEmoji('👍')">👍</div>
+                                    <div class="emoji-item" onclick="insertEmoji('❤️')">❤️</div>
+                                    <div class="emoji-item" onclick="insertEmoji('✨')">✨</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🙌')">🙌</div>
+                                    <div class="emoji-item" onclick="insertEmoji('📦')">📦</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🚚')">🚚</div>
+                                    <div class="emoji-item" onclick="insertEmoji('✅')">✅</div>
+                                    <div class="emoji-item" onclick="insertEmoji('💯')">💯</div>
+                                    <div class="emoji-item" onclick="insertEmoji('😍')">😍</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🥰')">🥰</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🧵')">🧵</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🎨')">🎨</div>
+                                    <div class="emoji-item" onclick="insertEmoji('👌')">👌</div>
+                                    <div class="emoji-item" onclick="insertEmoji('👋')">👋</div>
+                                    <div class="emoji-item" onclick="insertEmoji('👗')">👗</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🛍️')">🛍️</div>
+                                    <div class="emoji-item" onclick="insertEmoji('😊')">😊</div>
+                                    <div class="emoji-item" onclick="insertEmoji('🔥')">🔥</div>
+                                </div>
+                            </div>
+                            <textarea class="chat-textarea" id="chat-input" placeholder="Type a message..." rows="1" oninput="autoResizeTextarea(this)" onkeydown="handleEnterKey(event)"></textarea>
+                        </div>
+                        
+                        <button class="send-btn" onclick="sendMessage()">➤</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">Notification</div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- Data Mocking ---
+        const MOCK_IMG_SAREE = 'images/Banarasi Silk Saree.png';
+        const MOCK_IMG_VASE = 'images/Banarasi Silk Saree.png';
+        const MOCK_IMG_SHAWL = 'images/Banarasi Silk Saree.png';
+        const MOCK_IMG_DUPATTA = 'images/Banarasi Silk Saree.png';
+        const MOCK_IMG_BLOUSE = 'images/Banarasi Silk Saree.png';
+
+        const quickRepliesList = [
+            "Thank you for your interest! 🙏",
+            "I can customize this for you",
+            "What's your delivery address?",
+            "Shipping takes 5-7 business days",
+            "Would you like to place an order?",
+            "I'll send you photos shortly"
+        ];
+
+        let conversationsData = [
+            {
+                id: 'c1',
+                type: 'buying',
+                name: 'Priya Sharma',
+                initials: 'PS',
+                color: '#C4622D',
+                product: 'Banarasi Silk Saree',
+                img: MOCK_IMG_SAREE,
+                time: '2 min ago',
+                unread: 2,
+                lastMsg: 'Sure! I can customize the border color for you.',
+                messages: [
+                    { type: 'date', text: 'Yesterday' },
+                    { sender: 'you', text: 'Hi Priya! I love your Banarasi silk saree. Is it available in red color?', time: '4:30 PM', read: true },
+                    { sender: 'other', text: 'Hello! Thank you so much 😊 Yes, I can weave it in deep red (Rani pink shade). It will take about 20 days.', time: '4:45 PM' },
+                    { sender: 'you', text: 'That sounds wonderful! What will be the price?', time: '4:47 PM', read: true },
+                    { sender: 'other', text: 'For pure silk in red with gold zari border, the price will be ₹4,200. I can send you a sample photo of the color first if you\'d like?', time: '5:02 PM' },
+                    { type: 'date', text: 'Today' },
+                    { sender: 'you', text: 'Yes please! Also can you customize the border design?', time: '10:15 AM', read: true },
+                    { sender: 'other', text: 'Sure! I can customize the border color for you.', time: '10:18 AM' }
+                ]
+            },
+            {
+                id: 'c2',
+                type: 'buying',
+                name: 'Ramesh Kumawat',
+                initials: 'RK',
+                color: '#3498db',
+                product: 'Blue Pottery Vase',
+                img: MOCK_IMG_VASE,
+                time: '1 hour ago',
+                unread: 1,
+                lastMsg: 'The vase will be ready in 10 days.',
+                messages: [
+                    { type: 'date', text: 'Today' },
+                    { sender: 'other', text: 'Hello! Thank you for your interest in the pottery vase.', time: '09:00 AM' },
+                    { sender: 'you', text: 'Hi! Is this handmade? What clay is used?', time: '09:15 AM', read: true },
+                    { sender: 'other', text: 'Yes fully handmade! We use natural blue clay from Jaipur. Each piece is unique.', time: '09:30 AM' },
+                    { sender: 'you', text: 'Amazing! Can I get it in a larger size?', time: '09:35 AM', read: true },
+                    { sender: 'other', text: 'The vase will be ready in 10 days.', time: '10:00 AM' }
+                ]
+            },
+            {
+                id: 'c3',
+                type: 'buying',
+                name: 'Farooq Ahmed',
+                initials: 'FA',
+                color: '#2ecc71',
+                product: 'Pashmina Shawl',
+                img: MOCK_IMG_SHAWL,
+                time: 'Yesterday',
+                unread: 0,
+                lastMsg: 'Thank you for your order! 🙏',
+                messages: [
+                    { type: 'date', text: 'Yesterday' },
+                    { sender: 'you', text: 'Is this genuine Kashmiri Pashmina?', time: '11:00 AM', read: true },
+                    { sender: 'other', text: 'Yes 100% authentic Grade A Pashmina. GI certified. I can share the certificate.', time: '11:15 AM' },
+                    { sender: 'you', text: 'Perfect! Please proceed with my order.', time: '11:20 AM', read: true },
+                    { sender: 'other', text: 'Thank you for your order! 🙏', time: '11:30 AM' }
+                ]
+            },
+            {
+                id: 'c4',
+                type: 'selling',
+                name: 'Meera S.',
+                initials: 'MS',
+                color: '#9b59b6',
+                product: 'Katan Silk Dupatta',
+                img: MOCK_IMG_DUPATTA,
+                time: '2 days ago',
+                unread: 0,
+                lastMsg: 'When will it be shipped?',
+                messages: [
+                    { type: 'date', text: '2 Days Ago' },
+                    { sender: 'other', text: 'Hi, I ordered the Katan dupatta 5 days ago.', time: '10:00 AM' },
+                    { sender: 'you', text: 'Hello Meera! Your dupatta is being woven right now. 2 more days!', time: '10:15 AM', read: true },
+                    { sender: 'other', text: 'When will it be shipped?', time: '10:20 AM' }
+                ]
+            },
+            {
+                id: 'c5',
+                type: 'selling',
+                name: 'Anjali K.',
+                initials: 'AK',
+                color: '#e74c3c',
+                product: 'Zari Blouse Piece',
+                img: MOCK_IMG_BLOUSE,
+                time: '3 days ago',
+                unread: 0,
+                lastMsg: "It's beautiful! Thank you so much!",
+                messages: [
+                    { type: 'date', text: '3 Days Ago' },
+                    { sender: 'other', text: 'Just received my order!', time: '02:00 PM' },
+                    { sender: 'you', text: 'So happy to hear that Anjali! How do you like it?', time: '02:10 PM', read: true },
+                    { sender: 'other', text: 'It\'s beautiful! Thank you so much!', time: '02:30 PM' }
+                ]
+            }
+        ];
+
+        let activeFilter = 'all';
+        let currentConvId = null;
+
+        function updateNavCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((acc, item) => acc + item.qty, 0);
+            const countEl = document.getElementById('nav-cart-count');
+            if (countEl) countEl.textContent = count;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavCart();
+            // Check login (bypass for demo purposes if null)
+            if (localStorage.getItem('user') === null && localStorage.getItem('isArtisan') === null) {
+                window.location.href = 'login.html';
+            }
+
+            // Set user profile in navbar
+            const userName = localStorage.getItem('user') || 'You';
+            document.getElementById('nav-user-name').textContent = userName;
+            document.getElementById('nav-user-avatar').textContent = userName.charAt(0).toUpperCase();
+
+            // Show Dashboard link if Artisan
+            if (localStorage.getItem('isArtisan') === 'true') {
+                document.getElementById('nav-dashboard-link').style.display = 'block';
+            }
+
+            renderConversationList();
+            renderQuickReplies();
+            updateTotalUnreadBadge();
+
+            // Setup emoji picker outside click
+            document.addEventListener('click', (e) => {
+                const picker = document.getElementById('emoji-picker');
+                if (!e.target.closest('.emoji-btn-wrapper') && picker.classList.contains('show')) {
+                    picker.classList.remove('show');
+                }
+                
+                const menu = document.getElementById('chat-menu');
+                if (!e.target.closest('.menu-btn') && menu.classList.contains('show')) {
+                    menu.classList.remove('show');
+                }
+            });
+        });
+
+        // --- Render List ---
+        function renderConversationList() {
+            const container = document.getElementById('conv-list-container');
+            const searchQuery = document.getElementById('conv-search').value.toLowerCase();
+            
+            container.innerHTML = '';
+
+            let filteredList = conversationsData.filter(c => {
+                const matchFilter = activeFilter === 'all' || c.type === activeFilter;
+                const matchSearch = c.name.toLowerCase().includes(searchQuery) || c.product.toLowerCase().includes(searchQuery);
+                return matchFilter && matchSearch;
+            });
+
+            if (filteredList.length === 0) {
+                container.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 14px;">No conversations found.</div>`;
+                return;
+            }
+
+            filteredList.forEach(c => {
+                const isUnread = c.unread > 0;
+                const isActive = c.id === currentConvId;
+                
+                let badgeHTML = isUnread ? `<div class="conv-unread-badge">${c.unread}</div>` : '';
+                
+                const card = document.createElement('div');
+                card.className = `conv-card ${isUnread ? 'unread' : ''} ${isActive ? 'active' : ''}`;
+                card.onclick = () => openConversation(c.id);
+                
+                card.innerHTML = `
+                    <div class="conv-avatar-circle" style="background:${c.color}">${c.initials}</div>
+                    <div class="conv-info">
+                        <div class="conv-top-row">
+                            <div class="conv-name">${c.name}</div>
+                            <div class="conv-time">${c.time}</div>
+                        </div>
+                        <div class="conv-product">${c.product}</div>
+                        <div class="conv-bottom-row">
+                            <div class="conv-preview-text">${c.lastMsg}</div>
+                            ${badgeHTML}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- Filters & Search ---
+        function setFilter(type, btnElement) {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            btnElement.classList.add('active');
+            activeFilter = type;
+            renderConversationList();
+        }
+
+        function filterConversations() {
+            renderConversationList();
+        }
+
+        // --- Open Conversation ---
+        function openConversation(id) {
+            currentConvId = id;
+            
+            // Find data
+            const conv = conversationsData.find(c => c.id === id);
+            
+            // Mark read
+            if (conv.unread > 0) {
+                conv.unread = 0;
+                updateTotalUnreadBadge();
+            }
+            
+            // Re-render list to update active state and remove badge
+            renderConversationList();
+
+            // Show middle panel, hide default state
+            document.getElementById('default-state').style.display = 'none';
+            document.getElementById('active-chat-view').classList.add('active');
+            
+            // Mobile toggle
+            if (window.innerWidth <= 768) {
+                document.getElementById('middle-panel').classList.add('mobile-active');
+            }
+
+            // Populate Header
+            document.getElementById('chat-header-avatar').textContent = conv.initials;
+            document.getElementById('chat-header-avatar').style.background = conv.color;
+            document.getElementById('chat-header-name').textContent = conv.name;
+            document.getElementById('chat-product-img').src = conv.img;
+            document.getElementById('chat-product-name').textContent = conv.product;
+            document.getElementById('typing-name').textContent = conv.name.split(' ')[0];
+
+            // Render Messages
+            renderMessages();
+        }
+
+        function closeMobileChat() {
+            document.getElementById('middle-panel').classList.remove('mobile-active');
+            currentConvId = null;
+            renderConversationList(); // remove active state
+        }
+
+        function renderMessages() {
+            const conv = conversationsData.find(c => c.id === currentConvId);
+            const container = document.getElementById('chat-messages-area');
+            container.innerHTML = '';
+
+            conv.messages.forEach(msg => {
+                if (msg.type === 'date') {
+                    container.innerHTML += `<div class="date-separator"><span>${msg.text}</span></div>`;
+                } else {
+                    const isSent = msg.sender === 'you';
+                    const bubbleClass = isSent ? 'msg-sent' : 'msg-received';
+                    const readHtml = (isSent && msg.read) ? `<span class="read-receipt">✓✓</span>` : (isSent ? `<span class="read-receipt">✓</span>` : '');
+                    
+                    container.innerHTML += `
+                        <div class="message-bubble ${bubbleClass}">
+                            <div class="bubble-text">${msg.text}</div>
+                            <div class="bubble-meta">${msg.time} ${readHtml}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateTotalUnreadBadge() {
+            const total = conversationsData.reduce((sum, c) => sum + c.unread, 0);
+            const badge = document.getElementById('total-unread-badge');
+            if (total > 0) {
+                badge.style.display = 'block';
+                badge.textContent = `${total} unread`;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // --- Interaction Logic ---
+        function toggleMenu() {
+            document.getElementById('chat-menu').classList.toggle('show');
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight < 100 ? el.scrollHeight : 100) + 'px';
+        }
+
+        function toggleEmojiPicker(e) {
+            e.stopPropagation();
+            document.getElementById('emoji-picker').classList.toggle('show');
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('chat-input');
+            input.value += emoji;
+            input.focus();
+        }
+
+        function renderQuickReplies() {
+            const container = document.getElementById('quick-replies-container');
+            quickRepliesList.forEach(text => {
+                const chip = document.createElement('div');
+                chip.className = 'qr-chip';
+                chip.textContent = text;
+                chip.onclick = () => {
+                    const input = document.getElementById('chat-input');
+                    input.value = text;
+                    input.focus();
+                    autoResizeTextarea(input);
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        function handleEnterKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentConvId) return;
+
+            const conv = conversationsData.find(c => c.id === currentConvId);
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            // Add sent message
+            conv.messages.push({ sender: 'you', text: text, time: time, read: false });
+            conv.lastMsg = text;
+            conv.time = 'Just now';
+            
+            // Reset input
+            input.value = '';
+            input.style.height = 'auto';
+            
+            renderMessages();
+            renderConversationList(); // Update preview
+            
+            // Simulate Typing Indicator & Auto Reply
+            simulateReply(conv);
+        }
+
+        function simulateReply(conv) {
+            const container = document.getElementById('chat-messages-area');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            setTimeout(() => {
+                if(currentConvId === conv.id) {
+                    typingIndicator.style.display = 'flex';
+                    container.appendChild(typingIndicator); // move to bottom
+                    container.scrollTop = container.scrollHeight;
+                }
+                
+                setTimeout(() => {
+                    if(currentConvId === conv.id) {
+                        typingIndicator.style.display = 'none';
+                        const replyTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                        const randomReply = quickRepliesList[Math.floor(Math.random() * quickRepliesList.length)];
+                        
+                        conv.messages.push({ sender: 'other', text: randomReply, time: replyTime });
+                        conv.lastMsg = randomReply;
+                        
+                        // Mark our last message as read now
+                        conv.messages.forEach(m => { if(m.sender === 'you') m.read = true; });
+                        
+                        renderMessages();
+                        renderConversationList();
+                    }
+                }, 3000);
+            }, 2000);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>

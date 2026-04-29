@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up - KaarigarHub</title>
+    <!-- Import Google Font Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --terracotta: #C4622D;
+            --cream: #FDF6EC;
+            --forest-green: #2D5016;
+            --dark-bg: #1a1a1a;
+            --text-dark: #333333;
+            --text-muted: #777777;
+            --border-color: #eaeaea;
+            --error-red: #e74c3c;
+        }
+
+        /* --- BASIC RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--cream);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--terracotta);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #a85122;
+        }
+
+        .btn-secondary {
+            background-color: var(--forest-green);
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1f3b10;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .btn-outline:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 15px 0;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--terracotta);
+            letter-spacing: -0.5px;
+        }
+
+        /* --- MAIN AUTH SECTION --- */
+        .auth-wrapper {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .auth-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Toggles (Login | Sign Up) */
+        .toggle-group {
+            display: flex;
+            background-color: #f4f4f4;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            padding: 4px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 15px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background-color: var(--terracotta);
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Tabs (Buyer | Artisan) */
+        .tab-group {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: transparent;
+            transition: background-color 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--terracotta);
+        }
+
+        .tab-btn.active::after {
+            background-color: var(--terracotta);
+        }
+
+        /* Forms & Inputs */
+        .form-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .sub-form {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .sub-form.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background-color: #fcfcfc;
+        }
+
+        .input-control:focus {
+            border-color: var(--terracotta);
+            background-color: #ffffff;
+        }
+
+        textarea.input-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 16px;
+            user-select: none;
+        }
+
+        .error-message {
+            color: var(--error-red);
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .input-group.invalid .input-control {
+            border-color: var(--error-red);
+        }
+
+        .input-group.invalid .error-message {
+            display: block;
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 4px;
+            accent-color: var(--terracotta);
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .checkbox-group label a {
+            color: var(--terracotta);
+            text-decoration: underline;
+        }
+
+        /* Utilities */
+        .forgot-password {
+            display: block;
+            text-align: right;
+            font-size: 12px;
+            color: var(--terracotta);
+            margin-top: 8px;
+            margin-bottom: 25px;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 25px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .divider::before { margin-right: 15px; }
+        .divider::after { margin-left: 15px; }
+
+        .google-icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .switch-mode-text {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 25px;
+            color: var(--text-muted);
+        }
+
+        .switch-mode-text a {
+            color: var(--terracotta);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .switch-mode-text a:hover {
+            text-decoration: underline;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Media Query */
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo"><img src="images/Logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 8px;">KaarigarHub</a>
+            <div class="nav-right" style="display:flex; align-items:center;">
+                <a href="checkout.html" class="nav-cart" style="position:relative; margin-left: 10px; font-size: 24px; text-decoration: none; display:flex; align-items:center;">
+                    🛒<span id="nav-cart-count" style="position:absolute; top:-5px; right:-10px; background:var(--terracotta); color:white; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AUTHENTICATION CARD -->
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            
+            <!-- Main Toggle: Login vs Sign Up -->
+            <div class="toggle-group">
+                <button type="button" class="toggle-btn active" id="btn-toggle-login" onclick="setMode('login')">Login</button>
+                <button type="button" class="toggle-btn" id="btn-toggle-signup" onclick="setMode('signup')">Sign Up</button>
+            </div>
+
+            <!-- ===================== -->
+            <!--       LOGIN MODE      -->
+            <!-- ===================== -->
+            <div id="section-login" class="form-section active">
+                <form id="form-login" novalidate onsubmit="handleLoginSubmit(event)">
+                    <div class="input-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" class="input-control" placeholder="you@example.com">
+                        <div class="error-message">Please enter a valid email.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="login-password" class="input-control" placeholder="••••••••">
+                            <span class="toggle-password" onclick="togglePasswordVisibility('login-password', this)">👁️</span>
+                        </div>
+                        <div class="error-message">Password is required (min 6 characters).</div>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Login</button>
+
+                    <div class="divider">or</div>
+
+                    <button type="button" class="btn btn-outline">
+                        <!-- Simple inline SVG for Google icon -->
+                        <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+
+                    <div class="switch-mode-text">
+                        Don't have an account? <a onclick="setMode('signup')">Sign Up</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ===================== -->
+            <!--     SIGN UP MODE      -->
+            <!-- ===================== -->
+            <div id="section-signup" class="form-section">
+                
+                <!-- Sub Tabs: Buyer vs Artisan -->
+                <div class="tab-group">
+                    <button type="button" class="tab-btn active" id="btn-tab-buyer" onclick="setSignupTab('buyer')">I'm a Buyer</button>
+                    <button type="button" class="tab-btn" id="btn-tab-artisan" onclick="setSignupTab('artisan')">I'm an Artisan</button>
+                </div>
+
+                <!-- Buyer Sign Up Form -->
+                <form id="form-signup-buyer" class="sub-form active" novalidate onsubmit="handleSignupSubmit(event, 'buyer')">
+                    <div class="input-group">
+                        <label for="buyer-name">Full Name</label>
+                        <input type="text" id="buyer-name" class="input-control" placeholder="John Doe">
+                        <div class="error-message">Full name is required.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="buyer-email">Email Address</label>
+                        <input type="email" id="buyer-email" class="input-control" placeholder="you@example.com">
+                        <div class="error-message">Please enter a valid email.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="buyer-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="buyer-password" class="input-control" placeholder="••••••••">
+                            <span class="toggle-password" onclick="togglePasswordVisibility('buyer-password', this)">👁️</span>
+                        </div>
+                        <div class="error-message">Password must be at least 6 characters.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="buyer-city">City</label>
+                        <select id="buyer-city" class="input-control">
+                            <option value="">Select your city</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Jaipur">Jaipur</option>
+                            <option value="Ahmedabad">Ahmedabad</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="error-message">Please select a city.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="buyer-phone">Phone Number (Optional)</label>
+                        <input type="tel" id="buyer-phone" class="input-control" placeholder="10-digit mobile number">
+                    </div>
+
+                    <div class="checkbox-group input-group">
+                        <input type="checkbox" id="buyer-terms">
+                        <label for="buyer-terms">I agree to the <a href="#">Terms & Conditions</a> and Privacy Policy.</label>
+                        <div class="error-message" style="margin-left:-25px; margin-top:20px;">You must agree to the terms.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                    
+                    <div class="switch-mode-text">
+                        Already have an account? <a onclick="setMode('login')">Login</a>
+                    </div>
+                </form>
+
+                <!-- Artisan Sign Up Form -->
+                <form id="form-signup-artisan" class="sub-form" novalidate onsubmit="handleSignupSubmit(event, 'artisan')">
+                    <div class="input-group">
+                        <label for="artisan-name">Full Name</label>
+                        <input type="text" id="artisan-name" class="input-control" placeholder="Your Name">
+                        <div class="error-message">Full name is required.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-craft">Craft Type</label>
+                        <select id="artisan-craft" class="input-control">
+                            <option value="">Select your main craft</option>
+                            <option value="Textiles">Textiles & Weaving</option>
+                            <option value="Jewellery">Jewellery Making</option>
+                            <option value="Pottery">Pottery & Ceramics</option>
+                            <option value="Woodwork">Woodwork & Carving</option>
+                            <option value="Paintings">Paintings & Art</option>
+                            <option value="Leather">Leather Goods</option>
+                            <option value="Candles">Candles & Aromatherapy</option>
+                            <option value="Other">Other Craft</option>
+                        </select>
+                        <div class="error-message">Please select your craft type.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-village">Village / City</label>
+                        <input type="text" id="artisan-village" class="input-control" placeholder="Where do you make your goods?">
+                        <div class="error-message">Village or City is required.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-state">State</label>
+                        <select id="artisan-state" class="input-control">
+                            <option value="">Select State</option>
+                            <option value="AP">Andhra Pradesh</option>
+                            <option value="AR">Arunachal Pradesh</option>
+                            <option value="AS">Assam</option>
+                            <option value="BR">Bihar</option>
+                            <option value="CG">Chhattisgarh</option>
+                            <option value="GA">Goa</option>
+                            <option value="GJ">Gujarat</option>
+                            <option value="HR">Haryana</option>
+                            <option value="HP">Himachal Pradesh</option>
+                            <option value="JH">Jharkhand</option>
+                            <option value="KA">Karnataka</option>
+                            <option value="KL">Kerala</option>
+                            <option value="MP">Madhya Pradesh</option>
+                            <option value="MH">Maharashtra</option>
+                            <option value="MN">Manipur</option>
+                            <option value="ML">Meghalaya</option>
+                            <option value="MZ">Mizoram</option>
+                            <option value="NL">Nagaland</option>
+                            <option value="OR">Odisha</option>
+                            <option value="PB">Punjab</option>
+                            <option value="RJ">Rajasthan</option>
+                            <option value="SK">Sikkim</option>
+                            <option value="TN">Tamil Nadu</option>
+                            <option value="TS">Telangana</option>
+                            <option value="TR">Tripura</option>
+                            <option value="UP">Uttar Pradesh</option>
+                            <option value="UK">Uttarakhand</option>
+                            <option value="WB">West Bengal</option>
+                        </select>
+                        <div class="error-message">Please select your state.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-whatsapp">WhatsApp Number</label>
+                        <input type="tel" id="artisan-whatsapp" class="input-control" placeholder="10-digit number for buyers to chat">
+                        <div class="error-message">WhatsApp number is required.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-email">Email Address</label>
+                        <input type="email" id="artisan-email" class="input-control" placeholder="For account recovery">
+                        <div class="error-message">Please enter a valid email.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-password">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="artisan-password" class="input-control" placeholder="••••••••">
+                            <span class="toggle-password" onclick="togglePasswordVisibility('artisan-password', this)">👁️</span>
+                        </div>
+                        <div class="error-message">Password must be at least 6 characters.</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="artisan-bio">Short Bio</label>
+                        <textarea id="artisan-bio" class="input-control" placeholder="Tell buyers about yourself and your craft..." maxlength="200" oninput="updateCharCount(this)"></textarea>
+                        <div class="char-count"><span id="bio-count">0</span> / 200</div>
+                        <div class="error-message">Bio is required.</div>
+                    </div>
+
+                    <div class="checkbox-group input-group">
+                        <input type="checkbox" id="artisan-terms">
+                        <label for="artisan-terms">I agree to the <a href="#">Terms & Conditions</a> and Artisan Guidelines.</label>
+                        <div class="error-message" style="margin-left:-25px; margin-top:20px;">You must agree to the terms.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">Start Selling</button>
+
+                    <div class="switch-mode-text">
+                        Already have an account? <a onclick="setMode('login')">Login</a>
+                    </div>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('authMode') === 'signup') {
+                setMode('signup');
+                if (localStorage.getItem('signupTab') === 'artisan') {
+                    setSignupTab('artisan');
+                }
+                localStorage.removeItem('authMode');
+                localStorage.removeItem('signupTab');
+            }
+            updateNavCart();
+        });
+        
+        function updateNavCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((acc, item) => acc + item.qty, 0);
+            const countEl = document.getElementById('nav-cart-count');
+            if (countEl) countEl.textContent = count;
+        }
+
+        // --- UI Toggles ---
+        function setMode(mode) {
+            // Update toggle buttons
+            document.getElementById('btn-toggle-login').classList.toggle('active', mode === 'login');
+            document.getElementById('btn-toggle-signup').classList.toggle('active', mode === 'signup');
+            
+            // Show/hide sections
+            document.getElementById('section-login').classList.toggle('active', mode === 'login');
+            document.getElementById('section-signup').classList.toggle('active', mode === 'signup');
+
+            // Clear errors on switch
+            clearAllErrors();
+        }
+
+        function setSignupTab(tab) {
+            // Update tab buttons
+            document.getElementById('btn-tab-buyer').classList.toggle('active', tab === 'buyer');
+            document.getElementById('btn-tab-artisan').classList.toggle('active', tab === 'artisan');
+            
+            // Show/hide forms
+            document.getElementById('form-signup-buyer').classList.toggle('active', tab === 'buyer');
+            document.getElementById('form-signup-artisan').classList.toggle('active', tab === 'artisan');
+
+            // Clear errors on switch
+            clearAllErrors();
+        }
+
+        function togglePasswordVisibility(inputId, iconElement) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                iconElement.textContent = '🔒';
+            } else {
+                input.type = 'password';
+                iconElement.textContent = '👁️';
+            }
+        }
+
+        function updateCharCount(textarea) {
+            document.getElementById('bio-count').textContent = textarea.value.length;
+        }
+
+        // --- Validation Helpers ---
+        function showError(inputId) {
+            document.getElementById(inputId).closest('.input-group').classList.add('invalid');
+        }
+
+        function clearErrors(formId) {
+            const form = document.getElementById(formId);
+            const invalidGroups = form.querySelectorAll('.input-group.invalid');
+            invalidGroups.forEach(group => group.classList.remove('invalid'));
+        }
+
+        function clearAllErrors() {
+            document.querySelectorAll('.input-group.invalid').forEach(group => group.classList.remove('invalid'));
+        }
+
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            clearErrors('form-login');
+            let isValid = true;
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !isValidEmail(email)) {
+                showError('login-email');
+                isValid = false;
+            }
+            if (!password || password.length < 6) {
+                showError('login-password');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Set a mock user
+                localStorage.setItem('user', email.split('@')[0]);
+                
+                // For demonstration, if email contains 'artisan', 'seller', or 'priya', log them in as an artisan
+                if (email.toLowerCase().includes('artisan') || email.toLowerCase().includes('seller') || email.toLowerCase().includes('priya')) {
+                    localStorage.setItem('isArtisan', 'true');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    localStorage.removeItem('isArtisan');
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        function handleSignupSubmit(event, type) {
+            event.preventDefault();
+            const formId = `form-signup-${type}`;
+            clearErrors(formId);
+            let isValid = true;
+
+            if (type === 'buyer') {
+                const name = document.getElementById('buyer-name').value.trim();
+                const email = document.getElementById('buyer-email').value.trim();
+                const password = document.getElementById('buyer-password').value;
+                const city = document.getElementById('buyer-city').value;
+                const terms = document.getElementById('buyer-terms').checked;
+
+                if (!name) { showError('buyer-name'); isValid = false; }
+                if (!email || !isValidEmail(email)) { showError('buyer-email'); isValid = false; }
+                if (!password || password.length < 6) { showError('buyer-password'); isValid = false; }
+                if (!city) { showError('buyer-city'); isValid = false; }
+                if (!terms) { showError('buyer-terms'); isValid = false; }
+
+                if (isValid) {
+                    localStorage.setItem('user', name);
+                    localStorage.removeItem('isArtisan');
+                    window.location.href = 'index.html';
+                }
+            } 
+            else if (type === 'artisan') {
+                const name = document.getElementById('artisan-name').value.trim();
+                const craft = document.getElementById('artisan-craft').value;
+                const village = document.getElementById('artisan-village').value.trim();
+                const state = document.getElementById('artisan-state').value;
+                const whatsapp = document.getElementById('artisan-whatsapp').value.trim();
+                const email = document.getElementById('artisan-email').value.trim();
+                const password = document.getElementById('artisan-password').value;
+                const bio = document.getElementById('artisan-bio').value.trim();
+                const terms = document.getElementById('artisan-terms').checked;
+
+                if (!name) { showError('artisan-name'); isValid = false; }
+                if (!craft) { showError('artisan-craft'); isValid = false; }
+                if (!village) { showError('artisan-village'); isValid = false; }
+                if (!state) { showError('artisan-state'); isValid = false; }
+                if (!whatsapp) { showError('artisan-whatsapp'); isValid = false; }
+                if (!email || !isValidEmail(email)) { showError('artisan-email'); isValid = false; }
+                if (!password || password.length < 6) { showError('artisan-password'); isValid = false; }
+                if (!bio) { showError('artisan-bio'); isValid = false; }
+                if (!terms) { showError('artisan-terms'); isValid = false; }
+
+                if (isValid) {
+                    localStorage.setItem('user', name);
+                    localStorage.setItem('isArtisan', 'true');
+                    window.location.href = 'dashboard.html';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

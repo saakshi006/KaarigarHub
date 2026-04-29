@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priya Sharma - KaarigarHub</title>
+    <!-- Import Google Font Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --terracotta: #C4622D;
+            --cream: #FDF6EC;
+            --forest-green: #2D5016;
+            --dark-bg: #1a1a1a;
+            --text-dark: #333333;
+            --text-muted: #777777;
+            --border-color: #eaeaea;
+            --light-bg: #ffffff;
+        }
+
+        /* --- BASIC RESET --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--cream);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--terracotta);
+            color: #ffffff;
+            border: 2px solid var(--terracotta);
+        }
+
+        .btn-primary:hover {
+            background-color: #a85122;
+            border-color: #a85122;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--terracotta);
+            border: 2px solid var(--terracotta);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--terracotta);
+            color: #ffffff;
+        }
+
+        .btn-outline.following {
+            background-color: var(--terracotta);
+            color: #ffffff;
+        }
+
+        /* --- EDIT PROFILE BANNER --- */
+        .edit-banner {
+            display: none; /* hidden by default */
+            background-color: #d4ebd0;
+            color: var(--forest-green);
+            padding: 12px 20px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+            border-bottom: 1px solid #b8dcb2;
+            position: sticky;
+            top: 0;
+            z-index: 101;
+        }
+
+        .edit-banner a {
+            color: var(--forest-green);
+            text-decoration: underline;
+            margin: 0 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 15px 0;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .has-banner .navbar {
+            top: 45px; /* Offset if banner is visible */
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--terracotta);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 30px;
+            position: relative;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 12px 40px 12px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            background-color: #f9f9f9;
+        }
+
+        .nav-search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* --- PROFILE HEADER SECTION --- */
+        .profile-header-section {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 40px;
+        }
+
+        .cover-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            background-color: #e0e0e0;
+        }
+
+        .profile-photo {
+            position: absolute;
+            bottom: -60px;
+            left: 40px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            object-fit: cover;
+            background-color: #ccc;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .profile-info {
+            margin-top: 70px; /* space for overlapping photo */
+        }
+
+        .name-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+        }
+
+        .name-row h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        .verified-badge {
+            background-color: var(--forest-green);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .craft-specialty {
+            font-size: 18px;
+            color: var(--text-dark);
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .profile-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .profile-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .stat-chip .counter {
+            font-weight: 700;
+            color: var(--terracotta);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* --- ABOUT SECTION --- */
+        .section-wrapper {
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+
+        .story-content p {
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .craft-details-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            height: fit-content;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-icon {
+            font-size: 20px;
+        }
+
+        .detail-text h5 {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .detail-text p {
+            font-size: 15px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        /* --- PRODUCTS SECTION --- */
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            padding: 8px 20px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-pill:hover {
+            background-color: #f9f9f9;
+        }
+
+        .filter-pill.active {
+            background-color: var(--terracotta);
+            color: #ffffff;
+            border-color: var(--terracotta);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .product-img-box {
+            height: 250px;
+            background-color: #e6dfd7;
+            position: relative;
+        }
+
+        .product-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-details {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            line-height: 1.3;
+        }
+
+        .product-bottom {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--terracotta);
+        }
+
+        .product-rating {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f39c12;
+        }
+
+        .view-all-container {
+            text-align: center;
+        }
+
+        /* --- CRAFT PROCESS TIMELINE --- */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            padding: 20px 0;
+            margin-top: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 35px; /* Aligns with center of 30px circle + 20px padding */
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--terracotta);
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        .timeline-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 0 15px;
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            background-color: var(--terracotta);
+            color: #fff;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 0 0 4px var(--cream);
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* --- REVIEWS SECTION --- */
+        .reviews-header {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .review-average {
+            text-align: center;
+        }
+
+        .avg-num {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+        }
+
+        .avg-stars {
+            color: #f39c12;
+            font-size: 20px;
+            margin: 5px 0;
+        }
+
+        .avg-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .review-bars {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .bar-bg {
+            flex: 1;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background-color: var(--terracotta);
+            width: 0; /* Animated in JS */
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .review-card {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .reviewer-initial {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--cream);
+            color: var(--terracotta);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .reviewer-details h5 {
+            font-size: 15px;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .reviewer-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .review-stars {
+            color: #f39c12;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .review-text {
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .load-more-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            padding: 40px 0;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+            outline: none;
+            margin-bottom: 5px;
+        }
+        
+        .modal-textarea:focus, .modal-input:focus {
+            border-color: var(--forest-green);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 992px) {
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cover-image {
+                height: 180px;
+            }
+            .profile-photo {
+                bottom: -40px;
+                width: 100px;
+                height: 100px;
+            }
+            .profile-info {
+                margin-top: 50px;
+            }
+            .name-row h1 {
+                font-size: 24px;
+            }
+            .reviews-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .review-bars {
+                width: 100%;
+            }
+            .timeline {
+                flex-direction: column;
+            }
+            .timeline::before {
+                top: 0;
+                bottom: 0;
+                left: 14px; /* 15px - half width of 2px line */
+                width: 2px;
+                height: auto;
+            }
+            .timeline-step {
+                display: flex;
+                align-items: flex-start;
+                text-align: left;
+                margin-bottom: 30px;
+                padding: 0;
+            }
+            .step-circle {
+                margin: 0 20px 0 0;
+                flex-shrink: 0;
+            }
+            .step-content {
+                margin-top: -3px; /* Align with circle */
+            }
+        }
+
+        @media (max-width: 576px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-actions {
+                flex-direction: column;
+            }
+            .stats-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EDIT PROFILE BANNER -->
+    <div class="edit-banner" id="edit-banner">
+        This is your public profile &nbsp;·&nbsp; 
+        <a href="dashboard.html">Edit Profile</a> 
+        <a href="dashboard.html">Add New Product &rarr;</a>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo"><img src="images/Logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 8px;">KaarigarHub</a>
+            
+            <form class="nav-search" action="products.html" method="GET">
+                <input type="text" name="q" placeholder="Search sarees, pottery, jewellery...">
+                <div class="nav-search-icon">🔍</div>
+            </form>
+            
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="login.html" class="btn btn-primary" onclick="localStorage.setItem('signupTab', 'artisan'); localStorage.setItem('authMode', 'signup');">Start Selling</a>
+                <a href="checkout.html" class="nav-cart" style="position:relative; margin-left: 10px; font-size: 24px; text-decoration: none; display:flex; align-items:center;">
+                    🛒<span id="nav-cart-count" style="position:absolute; top:-5px; right:-10px; background:var(--terracotta); color:white; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PROFILE HEADER SECTION -->
+    <section class="profile-header-section">
+        <div class="cover-container">
+            <img src="https://images.unsplash.com/photo-1605518216938-7c31b7b14ad0?w=1200&h=300&fit=crop" alt="Cover Image" class="cover-image">
+            <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=120&h=120&fit=crop" alt="Priya Sharma" class="profile-photo">
+        </div>
+        
+        <div class="container profile-info">
+            <div class="name-row">
+                <h1>Priya Sharma</h1>
+                <span class="verified-badge">✓ Verified Artisan</span>
+            </div>
+            
+            <p class="craft-specialty">Master Weaver · Banarasi Silk</p>
+            
+            <div class="profile-meta">
+                <span>📍 Varanasi, Uttar Pradesh</span>
+                <span>📅 Member since March 2022</span>
+                <span style="color:#f39c12; font-weight:600;">4.9 ★ <span style="color:var(--text-muted); font-weight:400;">(89 reviews)</span></span>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-chip">
+                    🧵 <span class="counter" data-target="34">0</span> Products
+                </div>
+                <div class="stat-chip">
+                    😊 <span class="counter" data-target="127">0</span> Happy Buyers
+                </div>
+                <div class="stat-chip">
+                    ⚡ <span class="counter" data-target="95">0</span>% Response Rate
+                </div>
+            </div>
+            
+            <div class="profile-actions">
+                <button class="btn btn-primary" onclick="openChatModal()">Message Priya</button>
+                <button class="btn btn-outline" id="follow-btn">Follow</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section class="section-wrapper" style="background-color: #ffffff;">
+        <div class="container">
+            <h2 class="section-title">My Story</h2>
+            
+            <div class="about-grid">
+                <div class="story-content">
+                    <p>I am a third-generation weaver from Varanasi, trained in the ancient art of Banarasi silk weaving by my grandmother. What started as watching her work at the loom has become my life's passion and livelihood.</p>
+                    
+                    <p>Each saree I create takes between 15 to 45 days depending on the complexity of the design. I use only pure silk threads and real zari (gold/silver wire) sourced from trusted suppliers in Surat. The motifs I weave—like the kalga, bel, and shikargah—are traditional patterns that have been used by my family for over a century.</p>
+                    
+                    <p>My craft is GI Tagged — meaning it is officially recognised by the Government of India as authentic Banarasi weaving. When you buy from me, you are not just buying a piece of clothing; you are preserving a 500-year-old tradition and supporting a family of artisans directly.</p>
+                </div>
+                
+                <div class="craft-details-card">
+                    <div class="detail-item">
+                        <div class="detail-icon">🏛️</div>
+                        <div class="detail-text">
+                            <h5>Craft Tradition</h5>
+                            <p>Banarasi Weaving (GI Tagged)</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">⏱️</div>
+                        <div class="detail-text">
+                            <h5>Experience</h5>
+                            <p>12 years</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">🗣️</div>
+                        <div class="detail-text">
+                            <h5>Languages</h5>
+                            <p>Hindi, English, Bhojpuri</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUCTS SECTION -->
+    <section class="section-wrapper">
+        <div class="container">
+            <h2 class="section-title">Priya's Products (34)</h2>
+            
+            <div class="filter-row">
+                <button class="filter-pill active" onclick="filterArtisanProducts('All', this)">All</button>
+                <button class="filter-pill" onclick="filterArtisanProducts('Sarees', this)">Sarees</button>
+                <button class="filter-pill" onclick="filterArtisanProducts('Dupattas', this)">Dupattas</button>
+                <button class="filter-pill" onclick="filterArtisanProducts('Fabric', this)">Fabric</button>
+                <button class="filter-pill" onclick="filterArtisanProducts('Made to Order', this)">Made to Order</button>
+            </div>
+            
+            <div class="product-grid" id="artisan-product-grid">
+                <!-- Product 1 -->
+                <a href="product-detail.html" class="product-card" data-category="Sarees">
+                    <div class="product-img-box">
+                        <img src="images/Banarasi Silk Saree.png" alt="Saree">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Banarasi Silk Saree</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 3,500</span>
+                            <span class="product-rating">4.8 ★</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Product 2 -->
+                <a href="product-detail.html" class="product-card" data-category="Dupattas">
+                    <div class="product-img-box">
+                        <img src="images/Phulkari Dupatta.png" alt="Dupatta">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Phulkari Dupatta</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 1,800</span>
+                            <span class="product-rating">4.7 ★</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Product 3 -->
+                <a href="product-detail.html" class="product-card" data-category="Sarees">
+                    <div class="product-img-box">
+                        <img src="images/Georgette Banarasi Saree.png" alt="Georgette Saree">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Georgette Banarasi Saree</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 2,800</span>
+                            <span class="product-rating">4.9 ★</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Product 4 -->
+                <a href="product-detail.html" class="product-card" data-category="Fabric">
+                    <div class="product-img-box">
+                        <img src="images/Pure Silk Fabric.png" alt="Fabric">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Pure Silk Fabric (1m)</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 950</span>
+                            <span class="product-rating">4.6 ★</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Product 5 -->
+                <a href="product-detail.html" class="product-card" data-category="Sarees Made to Order">
+                    <div class="product-img-box">
+                        <img src="images/Bridal Banarasi Lehenga.png" alt="Lehenga">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Bridal Banarasi Lehenga</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 12,000</span>
+                            <span class="product-rating">5.0 ★</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Product 6 -->
+                <a href="product-detail.html" class="product-card" data-category="Fabric">
+                    <div class="product-img-box">
+                        <img src="images/Zari Work Blouse Piece.png" alt="Blouse Piece">
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Zari Work Blouse Piece</h3>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 750</span>
+                            <span class="product-rating">4.5 ★</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="view-all-container">
+                <a href="products.html" class="btn btn-outline">View All 34 Products</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CRAFT PROCESS SECTION -->
+    <section class="section-wrapper" style="background-color: #ffffff;">
+        <div class="container">
+            <h2 class="section-title">How I Make It</h2>
+            
+            <div class="timeline">
+                <!-- Step 1 -->
+                <div class="timeline-step">
+                    <div class="step-circle">1</div>
+                    <div class="step-content">
+                        <h4 class="step-title">🎨 Design</h4>
+                        <p class="step-desc">Hand-drawing the pattern on graph paper, sometimes taking 2-3 days for complex designs before setting the punch cards.</p>
+                    </div>
+                </div>
+                <!-- Step 2 -->
+                <div class="timeline-step">
+                    <div class="step-circle">2</div>
+                    <div class="step-content">
+                        <h4 class="step-title">🧵 Warping</h4>
+                        <p class="step-desc">Setting up the loom with pure silk threads, carefully counting and aligning thousands of individual strands.</p>
+                    </div>
+                </div>
+                <!-- Step 3 -->
+                <div class="timeline-step">
+                    <div class="step-circle">3</div>
+                    <div class="step-content">
+                        <h4 class="step-title">🪡 Weaving</h4>
+                        <p class="step-desc">The actual weaving process, involving 15-45 days of focused, intricate work at the handloom using real zari.</p>
+                    </div>
+                </div>
+                <!-- Step 4 -->
+                <div class="timeline-step">
+                    <div class="step-circle">4</div>
+                    <div class="step-content">
+                        <h4 class="step-title">📦 Finishing</h4>
+                        <p class="step-desc">Quality check, gentle washing, pressing, and careful packaging with a handwritten note before shipping to you.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REVIEWS SECTION -->
+    <section class="section-wrapper" style="border-bottom: none; padding-bottom: 80px;">
+        <div class="container">
+            <h2 class="section-title">What Buyers Say (89)</h2>
+            
+            <div class="reviews-header">
+                <div class="review-average">
+                    <div class="avg-num">4.9</div>
+                    <div class="avg-stars">★★★★★</div>
+                </div>
+                
+                <div class="review-bars" id="review-bars">
+                    <div class="bar-row">
+                        <span>5★</span>
+                        <div class="bar-bg"><div class="bar-fill" data-width="91%"></div></div>
+                        <span>91%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>4★</span>
+                        <div class="bar-bg"><div class="bar-fill" data-width="7%"></div></div>
+                        <span>7%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>3★</span>
+                        <div class="bar-bg"><div class="bar-fill" data-width="2%"></div></div>
+                        <span>2%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>2★</span>
+                        <div class="bar-bg"><div class="bar-fill" data-width="0%"></div></div>
+                        <span>0%</span>
+                    </div>
+                    <div class="bar-row">
+                        <span>1★</span>
+                        <div class="bar-bg"><div class="bar-fill" data-width="0%"></div></div>
+                        <span>0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="review-list">
+                <div class="review-card">
+                    <div class="reviewer-info">
+                        <div class="reviewer-initial">K</div>
+                        <div class="reviewer-details">
+                            <h5>Kavya M.</h5>
+                            <div class="reviewer-meta">Bangalore · November 2, 2023</div>
+                        </div>
+                    </div>
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">
+                        "Priya is an absolute gem! She sent me progress photos while weaving my saree. The personal touch makes it so special. The quality is unmatched compared to store-bought ones."
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <div class="reviewer-info">
+                        <div class="reviewer-initial">R</div>
+                        <div class="reviewer-details">
+                            <h5>Ritu S.</h5>
+                            <div class="reviewer-meta">Delhi · September 14, 2023</div>
+                        </div>
+                    </div>
+                    <div class="review-stars">★★★★★</div>
+                    <div class="review-text">
+                        "Ordered a custom bridal saree. Priya understood exactly what I wanted and delivered something beyond my expectations. Everyone asked me where I got it from!"
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <div class="reviewer-info">
+                        <div class="reviewer-initial">P</div>
+                        <div class="reviewer-details">
+                            <h5>Pooja T.</h5>
+                            <div class="reviewer-meta">Mumbai · August 5, 2023</div>
+                        </div>
+                    </div>
+                    <div class="review-stars">★★★★☆</div>
+                    <div class="review-text">
+                        "Beautiful work and great communication throughout. Slight delay in shipping due to rains but Priya kept me updated at every step. Will buy again."
+                    </div>
+                </div>
+            </div>
+
+            <div class="load-more-container">
+                <button class="btn btn-outline">Load more reviews</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            &copy; 2026 KaarigarHub. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+    
+    <!-- Chat Modal -->
+    <div class="modal-overlay" id="chat-modal" onclick="closeModalOnOutsideClick(event, 'chat-modal')">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeModal('chat-modal')">&times;</button>
+            <h3 class="modal-header">Message Priya Sharma</h3>
+            
+            <select class="modal-input" id="chat-product-context">
+                <option value="General inquiry">General inquiry</option>
+                <option value="Banarasi Silk Saree">Regarding: Banarasi Silk Saree</option>
+                <option value="Katan Silk Dupatta">Regarding: Katan Silk Dupatta</option>
+                <option value="Georgette Banarasi Saree">Regarding: Georgette Banarasi Saree</option>
+                <option value="Pure Silk Fabric">Regarding: Pure Silk Fabric (1m)</option>
+                <option value="Bridal Banarasi Lehenga">Regarding: Bridal Banarasi Lehenga</option>
+                <option value="Zari Work Blouse Piece">Regarding: Zari Work Blouse Piece</option>
+            </select>
+
+            <textarea class="modal-textarea" id="chat-message" placeholder="Hi Priya, I have a question about..." maxlength="500" oninput="updateChatCharCount()"></textarea>
+            <div class="char-count"><span id="chat-char-count">0</span> / 500</div>
+            
+            <button class="btn btn-primary btn-full" onclick="sendMessage()">Send Message</button>
+            <p style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:10px;">Priya typically replies within 2 hours</p>
+        </div>
+    </div>
+
+    <!-- Login Prompt Modal -->
+    <div class="modal-overlay" id="login-modal" onclick="closeModalOnOutsideClick(event, 'login-modal')">
+        <div class="modal-card" style="text-align:center;">
+            <button class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+            <h3 class="modal-header">Authentication Required</h3>
+            <p style="color:var(--text-muted); margin-bottom:25px;">Please login or create an account to message artisans directly.</p>
+            <a href="login.html" class="btn btn-primary btn-full">Login / Sign Up</a>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Add cart count updater
+        function updateNavCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((acc, item) => acc + item.qty, 0);
+            const countEl = document.getElementById('nav-cart-count');
+            if (countEl) countEl.textContent = count;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateNavCart();
+            
+            // Product Cards click -> product-detail.html
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', (e) => {
+                    window.location.href = 'product-detail.html';
+                });
+            });
+            
+            // --- 1. Edit Profile Banner Check ---
+            // If localStorage flag isArtisan === 'true', simulate this being the logged in user's profile
+            // For demo purposes, we will uncomment this line below to test the banner
+            // localStorage.setItem('isArtisan', 'true'); 
+            
+            const isArtisan = localStorage.getItem('isArtisan') === 'true';
+            if (isArtisan) {
+                document.getElementById('edit-banner').style.display = 'block';
+                document.body.classList.add('has-banner'); // Adjusts sticky navbar position
+            }
+
+            // --- 2. Follow Button Logic ---
+            const followBtn = document.getElementById('follow-btn');
+            // Check saved state
+            let isFollowing = localStorage.getItem('following_priya') === 'true';
+            
+            function updateFollowUI() {
+                if (isFollowing) {
+                    followBtn.textContent = 'Following ✓';
+                    followBtn.classList.add('following');
+                } else {
+                    followBtn.textContent = 'Follow';
+                    followBtn.classList.remove('following');
+                }
+            }
+            
+            updateFollowUI(); // Initial set
+            
+            followBtn.addEventListener('click', () => {
+                isFollowing = !isFollowing;
+                localStorage.setItem('following_priya', isFollowing);
+                updateFollowUI();
+            });
+
+            // --- 3. Number Counter Animation ---
+            const counters = document.querySelectorAll('.counter');
+            const speed = 40; // The lower the slower
+
+            const animateCounters = () => {
+                counters.forEach(counter => {
+                    const updateCount = () => {
+                        const target = +counter.getAttribute('data-target');
+                        const count = +counter.innerText;
+                        
+                        // Lower inc to slow and higher to speed up
+                        const inc = target / speed;
+
+                        // Check if target is reached
+                        if (count < target) {
+                            // Add inc to count and output in counter
+                            counter.innerText = Math.ceil(count + inc);
+                            // Call function every ms
+                            setTimeout(updateCount, 30);
+                        } else {
+                            counter.innerText = target;
+                        }
+                    };
+                    updateCount();
+                });
+            };
+            
+            // Run animation after a slight delay for better effect
+            setTimeout(animateCounters, 500);
+
+            // --- 4. Review Bars Animation ---
+            // Intersection Observer to trigger width animation when scrolled into view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const fills = entry.target.querySelectorAll('.bar-fill');
+                        fills.forEach(fill => {
+                            fill.style.width = fill.getAttribute('data-width');
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            const reviewBars = document.getElementById('review-bars');
+            if(reviewBars) {
+                observer.observe(reviewBars);
+            }
+        });
+
+        // --- 5. Product Filtering Tabs ---
+        function filterArtisanProducts(category, btnElement) {
+            // Update active pill styling
+            document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Filter products
+            const products = document.querySelectorAll('#artisan-product-grid .product-card');
+            
+            products.forEach(product => {
+                const pCat = product.getAttribute('data-category');
+                
+                if (category === 'All' || pCat.includes(category)) {
+                    product.style.display = 'flex';
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+        }
+
+        // --- 6. Chat Modal Logic ---
+        function openChatModal() {
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('user') !== null;
+
+            if (isLoggedIn) {
+                window.location.href = 'messages.html';
+            } else {
+                window.location.href = 'login.html';
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function closeModalOnOutsideClick(event, modalId) {
+            if (event.target.id === modalId) {
+                closeModal(modalId);
+            }
+        }
+
+        function updateChatCharCount() {
+            const len = document.getElementById('chat-message').value.length;
+            document.getElementById('chat-char-count').textContent = len;
+        }
+
+        function sendMessage() {
+            const text = document.getElementById('chat-message').value.trim();
+            if (text) {
+                document.getElementById('chat-message').value = '';
+                updateChatCharCount();
+                closeModal('chat-modal');
+                alert("Message sent to Priya Sharma!"); // Simple alert since toast isn't requested here
+            }
+        }
+    </script>
+</body>
+</html>

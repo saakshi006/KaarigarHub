@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaarigarHub - Handcrafted Goods</title>
+    <!-- Import Google Font Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for easy color management */
+        :root {
+            --terracotta: #C4622D;
+            --cream: #FDF6EC;
+            --forest-green: #2D5016;
+            --dark-bg: #1a1a1a;
+            --text-dark: #333;
+            --text-muted: #777;
+            --text-light: #f4f4f4;
+            --border-color: #eaeaea;
+        }
+
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--terracotta);
+            border: 2px solid var(--terracotta);
+            padding: 8px 22px; /* adjust for border width */
+        }
+
+        .btn-outline:hover {
+            background-color: var(--terracotta);
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background-color: var(--terracotta);
+            color: #ffffff;
+            border: 2px solid var(--terracotta);
+            padding: 8px 22px;
+        }
+
+        .btn-primary:hover {
+            background-color: #a85122;
+            border-color: #a85122;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background-color: #ffffff;
+            z-index: 1000;
+        }
+
+        .navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--terracotta);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-search {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 30px;
+            position: relative;
+        }
+
+        .nav-search input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            outline: none;
+            background-color: #f9f9f9;
+            transition: border-color 0.3s ease;
+        }
+
+        .nav-search input:focus {
+            border-color: var(--terracotta);
+            background-color: #ffffff;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background-color: var(--cream);
+            padding: 80px 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            line-height: 1.2;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .hero-search-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .hero-search-wrapper input {
+            flex: 1;
+            padding: 16px 24px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .hero-search-wrapper .btn {
+            padding: 16px 32px;
+            font-size: 16px;
+        }
+
+        /* --- CATEGORY ROW --- */
+        .category-section {
+            padding: 30px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .category-scroll {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px; /* for scrollbar spacing */
+            /* Hide scrollbar for cleaner look */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        
+        .category-scroll::-webkit-scrollbar {
+            display: none; /* Chrome, Safari and Opera */
+        }
+
+        .chip {
+            padding: 8px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .chip:hover {
+            background-color: #f0f0f0;
+        }
+
+        .chip.active {
+            background-color: var(--terracotta);
+            color: #ffffff;
+            border-color: var(--terracotta);
+        }
+
+        /* --- FEATURED PRODUCTS GRID --- */
+        .featured-section {
+            padding: 80px 0;
+        }
+
+        .featured-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 50px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #ffffff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+
+        .product-img-box {
+            height: 220px;
+            background-color: #e2e2e2;
+            position: relative;
+        }
+
+        .wishlist-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--terracotta);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .wishlist-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .product-details {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .artisan-name {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .product-location {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .product-bottom {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--terracotta);
+        }
+
+        .btn-add-cart {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 8px; /* Slightly squarer for product cards */
+        }
+
+        /* --- WHY KAARIGAR HUB SECTION --- */
+        .why-section {
+            background-color: var(--forest-green);
+            color: #ffffff;
+            padding: 80px 0;
+            text-align: center;
+        }
+
+        .why-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 60px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .feature-item {
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .feature-heading {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .feature-desc {
+            font-size: 15px;
+            color: #e0e0e0; /* slightly transparent white */
+            line-height: 1.6;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            padding: 60px 0 20px;
+        }
+
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #333;
+        }
+
+        .footer-logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--terracotta);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .footer-links a {
+            font-size: 15px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--terracotta);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            font-size: 14px;
+            color: #888;
+        }
+
+        /* --- MEDIA QUERIES FOR RESPONSIVENESS --- */
+        
+        /* Tablets & Smaller Desktops */
+        @media (max-width: 992px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .hero h1 {
+                font-size: 40px;
+            }
+        }
+
+        /* Large Phones & Tablets */
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            .nav-search {
+                order: 3; /* Move search below logo and buttons */
+                max-width: 100%;
+                margin: 0;
+            }
+            .hero {
+                padding: 60px 0;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .hero-search-wrapper {
+                flex-direction: column;
+            }
+            .hero-search-wrapper .btn {
+                width: 100%;
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+            .footer-top {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Small Phones */
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr; /* Actually requested 2 cols on mobile, let me fix this. */
+            }
+            /* Override for smaller phones to keep 2 columns as requested if possible, but 1 col is usually better for < 400px.
+               Request said "2 columns on mobile", I will keep it 2 columns down to very small sizes. */
+        }
+        
+        /* Ensuring 2 columns on mobile as specifically requested */
+        @media (max-width: 576px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            .product-img-box {
+                height: 150px;
+            }
+            .product-details {
+                padding: 12px;
+            }
+            .product-name {
+                font-size: 14px;
+            }
+            .product-price {
+                font-size: 16px;
+            }
+            .btn-add-cart {
+                padding: 6px 10px;
+                font-size: 12px;
+                width: 100%;
+                margin-top: 10px;
+            }
+            .product-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .hero h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="#" class="logo"><img src="images/Logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 8px;">KaarigarHub</a>
+            
+            <form class="nav-search" action="products.html" method="GET">
+                <input type="text" name="q" placeholder="Search sarees, pottery, jewellery...">
+                <div class="nav-search-icon">🔍</div>
+            </form>
+            
+            <div class="nav-actions">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="login.html" class="btn btn-primary" onclick="localStorage.setItem('signupTab', 'artisan'); localStorage.setItem('authMode', 'signup');">Start Selling</a>
+                <a href="checkout.html" class="nav-cart" style="position:relative; margin-left: 10px; font-size: 24px; text-decoration: none; display:flex; align-items:center;">
+                    🛒<span id="nav-cart-count" style="position:absolute; top:-5px; right:-10px; background:var(--terracotta); color:white; font-size:10px; font-weight:bold; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <h1>Discover handcrafted goods, direct from the maker</h1>
+            <p>Support local artisans. Pay less. Get more.</p>
+            
+            <form class="hero-search-wrapper" action="products.html" method="GET">
+                <input type="text" name="q" placeholder="What are you looking for?">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- CATEGORY ROW -->
+    <div class="category-section">
+        <div class="container category-scroll">
+            <a href="products.html?category=all" class="chip active">All</a>
+            <a href="products.html?category=textiles" class="chip">Textiles</a>
+            <a href="products.html?category=jewellery" class="chip">Jewellery</a>
+            <a href="products.html?category=pottery" class="chip">Pottery</a>
+            <a href="products.html?category=woodwork" class="chip">Woodwork</a>
+            <a href="products.html?category=paintings" class="chip">Paintings</a>
+            <a href="products.html?category=leather" class="chip">Leather</a>
+            <a href="products.html?category=candles" class="chip">Candles</a>
+        </div>
+    </div>
+
+    <!-- FEATURED PRODUCTS GRID -->
+    <section class="featured-section">
+        <div class="container">
+            <h2 class="featured-title">Featured Products</h2>
+            
+            <div class="product-grid">
+                <!-- Product Card 1 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Banarasi Silk Saree.png" alt="Banarasi Silk Saree" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Banarasi Silk Saree</h3>
+                        <p class="artisan-name">by Sreenivas Weavers</p>
+                        <p class="product-location">📍 Pochampally, TS</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 4,500</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Blue Pottery Vase.png" alt="Blue Pottery Vase" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Blue Pottery Vase</h3>
+                        <p class="artisan-name">by Mitti Makers</p>
+                        <p class="product-location">📍 Jaipur, RJ</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 650</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Terracotta Jewellery Set.png" alt="Terracotta Jewellery Set" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Terracotta Jewellery Set</h3>
+                        <p class="artisan-name">by Meena Jewellers</p>
+                        <p class="product-location">📍 Ahmedabad, GJ</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 1,200</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Channapatna Wooden Toy.png" alt="Channapatna Wooden Toy" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Channapatna Wooden Toy</h3>
+                        <p class="artisan-name">by Sharma Woods</p>
+                        <p class="product-location">📍 Saharanpur, UP</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 8,900</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 5 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Madhubani Painting.png" alt="Madhubani Painting" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Madhubani Painting</h3>
+                        <p class="artisan-name">by Sita Devi</p>
+                        <p class="product-location">📍 Madhubani, BR</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 3,200</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 6 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Leather Mojari Shoes.png" alt="Leather Mojari Shoes" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Leather Mojari Shoes</h3>
+                        <p class="artisan-name">by Royal Leathers</p>
+                        <p class="product-location">📍 Kanpur, UP</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 1,450</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 7 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Phulkari Dupatta.png" alt="Phulkari Dupatta" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Phulkari Dupatta</h3>
+                        <p class="artisan-name">by Sanganer Prints</p>
+                        <p class="product-location">📍 Sanganer, RJ</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 2,100</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 8 -->
+                <div class="product-card">
+                    <div class="product-img-box">
+                        <img src="images/Bidriware Box.png" alt="Bidriware Box" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="wishlist-icon">♥</div>
+                    </div>
+                    <div class="product-details">
+                        <h3 class="product-name">Bidriware Box</h3>
+                        <p class="artisan-name">by Aroma Bliss</p>
+                        <p class="product-location">📍 Pune, MH</p>
+                        <div class="product-bottom">
+                            <span class="product-price">₹ 850</span>
+                            <button class="btn btn-primary btn-add-cart">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY KAARIGAR HUB SECTION -->
+    <section id="about" class="why-section">
+        <div class="container">
+            <h2 class="why-title">Why Kaarigar Hub?</h2>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🌿</span>
+                    <h3 class="feature-heading">0–5% Commission</h3>
+                    <p class="feature-desc">We keep our fees minimal so that artisans earn what they truly deserve. Better for them, better prices for you.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">💬</span>
+                    <h3 class="feature-heading">Chat Directly with Artisans</h3>
+                    <p class="feature-desc">Connect with the makers, ask for customizations, and learn the story behind every piece you purchase.</p>
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📍</span>
+                    <h3 class="feature-heading">Locally Sourced</h3>
+                    <p class="feature-desc">Authentic products shipped directly from traditional hubs. From Kanchipuram to Saharanpur, discover India's heritage.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-logo"><img src="images/Logo.png" alt="Logo" style="height: 40px; vertical-align: middle; margin-right: 8px;">KaarigarHub</div>
+                <div class="footer-links">
+                    <a href="index.html#about">About</a>
+                    <a href="products.html">Products</a>
+                    <a href="login.html" onclick="localStorage.setItem('signupTab', 'artisan'); localStorage.setItem('authMode', 'signup');">Sell with us</a>
+                    <a href="mailto:support@kaarigarhub.com">Contact</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 KaarigarHub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script to handle Cart and Clicks -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mini Cart Logic
+            function updateNavCart() {
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                const count = cart.reduce((acc, item) => acc + item.qty, 0);
+                const countEl = document.getElementById('nav-cart-count');
+                if (countEl) countEl.textContent = count;
+            }
+            updateNavCart();
+
+            // Product Cards click -> product-detail.html
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', (e) => {
+                    if(!e.target.classList.contains('btn-add-cart') && !e.target.classList.contains('wishlist-icon')) {
+                        window.location.href = 'product-detail.html';
+                    }
+                });
+            });
+
+            // Add to Cart
+            document.querySelectorAll('.btn-add-cart').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = e.target.closest('.product-card');
+                    const name = card.querySelector('.product-name').textContent;
+                    const artisan = card.querySelector('.artisan-name').textContent.replace('by ', '');
+                    const priceText = card.querySelector('.product-price').textContent.replace(/[^0-9]/g, '');
+                    const price = parseInt(priceText, 10);
+                    
+                    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                    const existing = cart.find(i => i.name === name);
+                    if (existing) {
+                        existing.qty += 1;
+                    } else {
+                        cart.push({
+                            id: 'p' + Date.now(),
+                            name: name,
+                            artisan: artisan,
+                            price: price,
+                            qty: 1
+                        });
+                    }
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    updateNavCart();
+                    
+                    // Simple Toast
+                    const toast = document.createElement('div');
+                    toast.textContent = name + ' added to cart!';
+                    toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#C4622D; color:#fff; padding:15px 25px; border-radius:8px; z-index:9999; animation: fadeIn 0.3s;';
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 3000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
