@@ -1150,8 +1150,85 @@
         </main>
     </div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
+        const categoryNames = {
+            textiles: 'Textiles',
+            jewellery: 'Jewellery',
+            pottery: 'Pottery',
+            woodwork: 'Woodwork',
+            paintings: 'Paintings',
+            leather: 'Leather',
+            candles: 'Candles'
+        };
+
+        function productCard(product) {
+            const safe = KaarigarAPI.escapeHTML;
+            const image = KaarigarAPI.imageURL(product.primary_image) || 'https://images.unsplash.com/photo-1610189013948-4fb65144b6c3?w=600&h=500&fit=crop';
+            const state = product.artisan && product.artisan.state ? product.artisan.state : '';
+            const artisan = product.artisan ? product.artisan.full_name : 'Local Artisan';
+            const madeToOrder = product.is_made_to_order === true;
+            return `<div class="product-card" data-product-id="${safe(product.id)}">
+                <div class="product-img-box"><img src="${safe(image)}" alt="${safe(product.title)}" style="width:100%;height:100%;object-fit:cover">
+                    <div class="category-badge">${safe(product.category || 'Handmade')}</div>
+                    <div class="wishlist-icon" role="button" aria-label="Add to wishlist" data-wishlist-id="${safe(product.id)}">♥</div>
+                </div>
+                <div class="product-details">
+                    <h3 class="product-name">${safe(product.title)}</h3>
+                    <div class="artisan-name" data-artisan-id="${safe(product.artisan ? product.artisan.id : '')}">by ${safe(artisan)}</div>
+                    <div class="product-meta">
+                        <span class="product-location">📍 ${safe(state || 'India')}</span>
+                        <span class="product-rating">${Number(product.rating_avg || 0).toFixed(1)} ★ <span style="color:#aaa;font-size:10px;">(${Number(product.rating_count || 0)})</span></span>
+                    </div>
+                    ${madeToOrder ? '<span class="mto-badge">Made to Order</span>' : ''}
+                    <div class="product-bottom">
+                        <span class="product-price">₹ ${Number(product.price).toLocaleString('en-IN')}</span>
+                        <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="btn btn-outline btn-view">View Product</a>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        async function loadProducts() {
+            const grid = document.getElementById('product-grid');
+            const noResults = document.getElementById('no-results');
+            const search = document.getElementById('nav-search-input').value.trim();
+            const selectedCategories = Array.from(document.querySelectorAll('.filter-cat:not(#cat-all):checked')).map(input => categoryNames[input.value.toLowerCase()] || input.value);
+            const selectedStates = Array.from(document.querySelectorAll('.filter-state:checked')).map(input => input.value);
+            const sortMap = { 'price-asc': 'price_low', 'price-desc': 'price_high', popular: 'popular' };
+            const params = new URLSearchParams({ limit: '100' });
+            if (search) params.set('search', search);
+            if (selectedCategories.length === 1) params.set('category', selectedCategories[0]);
+            if (selectedStates.length === 1) params.set('state', selectedStates[0]);
+            if (document.getElementById('price-min').value) params.set('min_price', document.getElementById('price-min').value);
+            if (document.getElementById('price-max').value !== '10000') params.set('max_price', document.getElementById('price-max').value);
+            if (document.getElementById('filter-rating').checked) params.set('rating', '4');
+            if (document.getElementById('filter-mto').checked) params.set('made_to_order', 'true');
+            const sort = document.getElementById('sort-select').value;
+            if (sortMap[sort]) params.set('sort', sortMap[sort]);
+
+            grid.style.opacity = '0.5';
+            grid.innerHTML = '<p>Loading products...</p>';
+            try {
+                const result = await KaarigarAPI.request(`/products?${params.toString()}`);
+                let products = result.products || [];
+                if (selectedCategories.length > 1) products = products.filter(product => selectedCategories.includes(product.category));
+                if (selectedStates.length > 1) products = products.filter(product => product.artisan && selectedStates.includes(product.artisan.state));
+                grid.innerHTML = products.map(productCard).join('');
+                document.getElementById('product-count-text').textContent = `Showing ${products.length} products`;
+                noResults.style.display = products.length ? 'none' : 'block';
+                noResults.querySelector('p').textContent = products.length ? '' : 'No products match these filters.';
+            } catch (error) {
+                grid.innerHTML = '';
+                noResults.style.display = 'block';
+                noResults.querySelector('p').textContent = error.message;
+            } finally {
+                grid.style.opacity = '1';
+            }
+        }
+
         // --- On Load: pre-fill search if any, and set up slider sync ---
         document.addEventListener('DOMContentLoaded', () => {
             // Check URL for search parameter (if coming from index.html)
@@ -1181,8 +1258,9 @@
                 shouldApplyFilters = true;
             }
             
-            if (shouldApplyFilters) {
-                setTimeout(applyFilters, 100); 
+            if (shouldApplyFilters && categoryQuery && categoryQuery !== 'all') {
+                const categoryCheckbox = document.getElementById(`cat-${categoryQuery}`);
+                if (categoryCheckbox) categoryCheckbox.checked = true;
             }
 
             // Add cart count updater
@@ -1194,23 +1272,24 @@
             }
             updateNavCart();
 
-            // Product Cards click -> product-detail.html
-            document.querySelectorAll('.product-card').forEach(card => {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', (e) => {
-                    if(!e.target.closest('.wishlist-icon') && !e.target.closest('.artisan-name')) {
-                        window.location.href = 'product-detail.html';
-                    }
-                });
-            });
-
-            // Artisan Name click -> artisan-profile.html
-            document.querySelectorAll('.artisan-name').forEach(nameEl => {
-                nameEl.style.cursor = 'pointer';
-                nameEl.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    window.location.href = 'artisan-profile.html';
-                });
+            document.getElementById('product-grid').addEventListener('click', event => {
+                const wishlist = event.target.closest('[data-wishlist-id]');
+                if (wishlist) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    toggleWishlist(wishlist);
+                    return;
+                }
+                const artisan = event.target.closest('.artisan-name[data-artisan-id]');
+                if (artisan) {
+                    event.stopPropagation();
+                    window.location.href = `artisan-profile.html?id=${encodeURIComponent(artisan.dataset.artisanId)}`;
+                    return;
+                }
+                const card = event.target.closest('.product-card[data-product-id]');
+                if (card && !event.target.closest('a')) {
+                    window.location.href = `product-detail.html?id=${encodeURIComponent(card.dataset.productId)}`;
+                }
             });
 
             // Set up dual slider sync
@@ -1305,17 +1384,21 @@
                 });
             });
             
-            // Initial sort
-            sortProducts();
+            loadProducts();
         });
 
         // --- Wishlist Toggle ---
-        function toggleWishlist(element) {
-            element.classList.toggle('active');
-            if (element.classList.contains('active')) {
-                element.style.color = 'var(--terracotta)';
-            } else {
-                element.style.color = '#ccc';
+        async function toggleWishlist(element) {
+            if (!KaarigarAPI.currentUser()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const result = await KaarigarAPI.request(`/products/${encodeURIComponent(element.dataset.wishlistId)}/wishlist`, { method: 'POST' });
+                element.classList.toggle('active', result.wishlisted);
+                element.style.color = result.wishlisted ? 'var(--terracotta)' : '#ccc';
+            } catch (error) {
+                window.alert(error.message);
             }
         }
 
@@ -1329,100 +1412,10 @@
 
         // --- Apply Filters ---
         function applyFilters() {
-            const grid = document.getElementById('product-grid');
-            // smooth transition
-            grid.style.opacity = '0';
-            
-            setTimeout(() => {
-                // Get filter values
-                const searchQuery = document.getElementById('nav-search-input').value.toLowerCase();
-                
-                const catAll = document.getElementById('cat-all').checked;
-                const checkedCats = Array.from(document.querySelectorAll('.filter-cat:not(#cat-all):checked')).map(cb => cb.value);
-                
-                const minPrice = parseInt(document.getElementById('price-min').value) || 0;
-                const maxPrice = parseInt(document.getElementById('price-max').value) || 10000;
-                
-                const checkedStates = Array.from(document.querySelectorAll('.filter-state:checked')).map(cb => cb.value);
-                
-                const ratingFilter = document.getElementById('filter-rating').checked; // true means 4+
-                const mtoFilter = document.getElementById('filter-mto').checked; // true means MTO only
-
-                const products = document.querySelectorAll('.product-card');
-                let visibleCount = 0;
-
-                products.forEach(product => {
-                    const pCat = product.getAttribute('data-category');
-                    const pState = product.getAttribute('data-state');
-                    const pPrice = parseInt(product.getAttribute('data-price'));
-                    const pRating = parseFloat(product.getAttribute('data-rating'));
-                    const pMto = product.getAttribute('data-mto') === 'true';
-                    const pName = product.getAttribute('data-name').toLowerCase();
-                    const pArtisan = product.getAttribute('data-artisan').toLowerCase();
-
-                    let isMatch = true;
-
-                    // 1. Search filter
-                    if (searchQuery) {
-                        if (!pName.includes(searchQuery) && !pArtisan.includes(searchQuery)) {
-                            isMatch = false;
-                        }
-                    }
-
-                    // 2. Category filter
-                    if (!catAll && checkedCats.length > 0) {
-                        if (!checkedCats.includes(pCat)) isMatch = false;
-                    }
-
-                    // 3. Price filter
-                    if (pPrice < minPrice || pPrice > maxPrice) {
-                        isMatch = false;
-                    }
-
-                    // 4. State filter
-                    if (checkedStates.length > 0) {
-                        if (!checkedStates.includes(pState)) isMatch = false;
-                    }
-
-                    // 5. Rating filter
-                    if (ratingFilter && pRating < 4.0) {
-                        isMatch = false;
-                    }
-
-                    // 6. MTO filter
-                    if (mtoFilter && !pMto) {
-                        isMatch = false;
-                    }
-
-                    // Apply visibility
-                    if (isMatch) {
-                        product.style.display = 'flex';
-                        visibleCount++;
-                    } else {
-                        product.style.display = 'none';
-                    }
-                });
-
-                // Update counts and UI
-                document.getElementById('product-count-text').textContent = `Showing ${visibleCount} products`;
-                
-                if (visibleCount === 0) {
-                    document.getElementById('no-results').style.display = 'block';
-                } else {
-                    document.getElementById('no-results').style.display = 'none';
-                }
-
-                // If on mobile, close sidebar after applying
-                if (window.innerWidth <= 850 && document.getElementById('sidebar').classList.contains('active')) {
-                    toggleMobileFilter();
-                }
-
-                grid.style.opacity = '1';
-                
-                // Re-sort visible items
-                sortProducts();
-
-            }, 300);
+            if (window.innerWidth <= 850 && document.getElementById('sidebar').classList.contains('active')) {
+                toggleMobileFilter();
+            }
+            loadProducts();
         }
 
         // --- Clear Filters ---
@@ -1455,25 +1448,7 @@
 
         // --- Sort Products ---
         function sortProducts() {
-            const grid = document.getElementById('product-grid');
-            const products = Array.from(grid.querySelectorAll('.product-card'));
-            const sortType = document.getElementById('sort-select').value;
-
-            products.sort((a, b) => {
-                if (sortType === 'price-asc') {
-                    return parseInt(a.getAttribute('data-price')) - parseInt(b.getAttribute('data-price'));
-                } else if (sortType === 'price-desc') {
-                    return parseInt(b.getAttribute('data-price')) - parseInt(a.getAttribute('data-price'));
-                } else if (sortType === 'newest') {
-                    return new Date(b.getAttribute('data-date')) - new Date(a.getAttribute('data-date'));
-                } else if (sortType === 'popular') {
-                    return parseInt(b.getAttribute('data-popular')) - parseInt(a.getAttribute('data-popular'));
-                }
-                return 0;
-            });
-
-            // Append them back in order
-            products.forEach(product => grid.appendChild(product));
+            loadProducts();
         }
     </script>
 </body>

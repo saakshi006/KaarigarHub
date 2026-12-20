@@ -754,63 +754,72 @@
         </div>
     </footer>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- Script to handle Cart and Clicks -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Mini Cart Logic
-            function updateNavCart() {
-                const cart = JSON.parse(localStorage.getItem('cart')) || [];
-                const count = cart.reduce((acc, item) => acc + item.qty, 0);
-                const countEl = document.getElementById('nav-cart-count');
-                if (countEl) countEl.textContent = count;
-            }
             updateNavCart();
-
-            // Product Cards click -> product-detail.html
-            document.querySelectorAll('.product-card').forEach(card => {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', (e) => {
-                    if(!e.target.classList.contains('btn-add-cart') && !e.target.classList.contains('wishlist-icon')) {
-                        window.location.href = 'product-detail.html';
+            const grid = document.querySelector('.featured-section .product-grid');
+            const safe = KaarigarAPI.escapeHTML;
+            grid.innerHTML = '<p>Loading products...</p>';
+            KaarigarAPI.request('/products?limit=8&sort=popular')
+                .then(result => {
+                    if (!result.products || result.products.length === 0) {
+                        grid.innerHTML = '<p>No products are listed yet. Please check back soon.</p>';
+                        return;
                     }
+                    grid.innerHTML = result.products.map(product => {
+                        const image = KaarigarAPI.imageURL(product.primary_image) || 'https://images.unsplash.com/photo-1610189013948-4fb65144b6c3?w=600&h=500&fit=crop';
+                        const artisan = product.artisan ? product.artisan.full_name : 'Local Artisan';
+                        return `<div class="product-card" data-product-id="${safe(product.id)}">
+                            <div class="product-img-box"><img src="${safe(image)}" alt="${safe(product.title)}" style="width:100%;height:100%;object-fit:cover"><div class="wishlist-icon">♥</div></div>
+                            <div class="product-details">
+                                <h3 class="product-name">${safe(product.title)}</h3>
+                                <p class="artisan-name">by ${safe(artisan)}</p>
+                                <p class="product-location">📍 ${safe(product.artisan && product.artisan.state || 'India')}</p>
+                                <div class="product-bottom">
+                                    <span class="product-price">₹ ${Number(product.price).toLocaleString('en-IN')}</span>
+                                    <button class="btn btn-primary btn-add-cart" data-product-id="${safe(product.id)}">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+                })
+                .catch(error => {
+                    grid.innerHTML = `<p role="alert">${safe(error.message)}</p>`;
                 });
-            });
 
-            // Add to Cart
-            document.querySelectorAll('.btn-add-cart').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const card = e.target.closest('.product-card');
-                    const name = card.querySelector('.product-name').textContent;
-                    const artisan = card.querySelector('.artisan-name').textContent.replace('by ', '');
-                    const priceText = card.querySelector('.product-price').textContent.replace(/[^0-9]/g, '');
-                    const price = parseInt(priceText, 10);
-                    
-                    let cart = JSON.parse(localStorage.getItem('cart')) || [];
-                    const existing = cart.find(i => i.name === name);
-                    if (existing) {
-                        existing.qty += 1;
-                    } else {
-                        cart.push({
-                            id: 'p' + Date.now(),
-                            name: name,
-                            artisan: artisan,
-                            price: price,
-                            qty: 1
-                        });
+            grid.addEventListener('click', async event => {
+                const addButton = event.target.closest('.btn-add-cart');
+                const card = event.target.closest('.product-card[data-product-id]');
+                if (!card) return;
+                if (addButton) {
+                    event.stopPropagation();
+                    try {
+                        const result = await KaarigarAPI.request(`/products/${encodeURIComponent(addButton.dataset.productId)}`);
+                        KaarigarAPI.addToCart(result.product, 1);
+                        updateNavCart();
+                        const toast = document.createElement('div');
+                        toast.textContent = `${result.product.title} added to cart!`;
+                        toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#C4622D; color:#fff; padding:15px 25px; border-radius:8px; z-index:9999;';
+                        document.body.appendChild(toast);
+                        setTimeout(() => toast.remove(), 3000);
+                    } catch (error) {
+                        window.alert(error.message);
                     }
-                    localStorage.setItem('cart', JSON.stringify(cart));
-                    updateNavCart();
-                    
-                    // Simple Toast
-                    const toast = document.createElement('div');
-                    toast.textContent = name + ' added to cart!';
-                    toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#C4622D; color:#fff; padding:15px 25px; border-radius:8px; z-index:9999; animation: fadeIn 0.3s;';
-                    document.body.appendChild(toast);
-                    setTimeout(() => toast.remove(), 3000);
-                });
+                    return;
+                }
+                window.location.href = `product-detail.html?id=${encodeURIComponent(card.dataset.productId)}`;
             });
         });
+
+        function updateNavCart() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((acc, item) => acc + Number(item.qty || 0), 0);
+            const countEl = document.getElementById('nav-cart-count');
+            if (countEl) countEl.textContent = count;
+        }
     </script>
 </body>
 </html>

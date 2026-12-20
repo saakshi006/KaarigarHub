@@ -334,7 +334,7 @@
                             
                             <div class="form-group">
                                 <label class="form-label">Address Line 2</label>
-                                <input type="text" class="form-control" placeholder="Area, Street, Sector, Village">
+                                <input type="text" class="form-control" id="addr-line2" placeholder="Area, Street, Sector, Village">
                             </div>
 
                             <div class="form-row">
@@ -588,6 +588,8 @@
 
     </div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // --- State ---
@@ -598,32 +600,45 @@
         let finalTotal = 0;
         let currentStage = 1;
 
-        // Dummy Data Fallback
-        const dummyCart = [
-            { id: 'p1', img: 'https://images.unsplash.com/photo-1610189013948-4fb65144b6c3?w=80&h=80&fit=crop', name: 'Banarasi Silk Saree', artisan: 'Priya Sharma', location: 'Varanasi, UP', price: 3500, qty: 1, badge: 'Handcrafted', badgeClass: 'badge-craft' },
-            { id: 'p2', img: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=80&h=80&fit=crop', name: 'Blue Pottery Vase', artisan: 'Ramesh Kumawat', location: 'Jaipur, Rajasthan', price: 850, qty: 2, badge: 'Made to Order', badgeClass: 'badge-mto' },
-            { id: 'p3', img: 'https://images.unsplash.com/photo-1583391733959-b3a16701b7a2?w=80&h=80&fit=crop', name: 'Katan Silk Dupatta', artisan: 'Priya Sharma', location: 'Varanasi, UP', price: 1800, qty: 1, badge: 'Handcrafted', badgeClass: 'badge-craft' }
-        ];
-
         document.addEventListener('DOMContentLoaded', () => {
-            // User check
-            const user = localStorage.getItem('user');
-            if (!user && !localStorage.getItem('isArtisan')) {
+            const user = KaarigarAPI.currentUser();
+            if (!user || user.role !== 'buyer') {
                 window.location.href = 'login.html';
-            } else if (user) {
-                document.getElementById('nav-user-name').textContent = user;
-                document.getElementById('nav-user-avatar').textContent = user.charAt(0).toUpperCase();
+                return;
+            }
+            document.getElementById('nav-user-name').textContent = user.full_name;
+            document.getElementById('nav-user-avatar').textContent = user.full_name.charAt(0).toUpperCase();
+
+            try {
+                const savedCart = JSON.parse(localStorage.getItem('cart') || '[]');
+                if (!Array.isArray(savedCart)) throw new Error('Saved cart is invalid.');
+                cartItems = savedCart.filter(item =>
+                    item &&
+                    Number.isInteger(Number(item.product_id)) &&
+                    Number(item.product_id) > 0 &&
+                    Number.isInteger(Number(item.qty)) &&
+                    Number(item.qty) > 0 &&
+                    Number(item.qty) <= 99 &&
+                    Number.isFinite(Number(item.price)) &&
+                    Number(item.price) > 0
+                );
+                if (cartItems.length !== savedCart.length) {
+                    window.alert('Some saved cart items are from the old demo and could not be checked out. Please add them again from the product catalog.');
+                }
+                localStorage.setItem('cart', JSON.stringify(cartItems));
+            } catch (error) {
+                cartItems = [];
+                window.alert('Your saved cart could not be read. Please add products again.');
             }
 
-            // Load Cart
-            const savedCart = localStorage.getItem('cart');
-            if (savedCart) {
-                cartItems = JSON.parse(savedCart);
-                if (cartItems.length === 0) cartItems = JSON.parse(JSON.stringify(dummyCart)); // fallback
-            } else {
-                cartItems = JSON.parse(JSON.stringify(dummyCart));
-            }
-
+            document.querySelectorAll('input[name="payment-method"]').forEach(input => {
+                input.disabled = input.value !== 'COD';
+            });
+            document.getElementById('cod-radio').checked = true;
+            document.getElementById('cod-card').classList.add('selected');
+            document.querySelectorAll('#payment-options .radio-card').forEach(card => {
+                if (card.id !== 'cod-card') card.classList.remove('selected');
+            });
             renderCart();
             calculateDates();
         });
@@ -632,6 +647,7 @@
         function renderCart() {
             const container = document.getElementById('cart-items-container');
             container.innerHTML = '';
+            const safe = KaarigarAPI.escapeHTML;
             subtotal = 0;
             let totalItems = 0;
 
@@ -645,34 +661,36 @@
                     </div>
                 `;
                 document.getElementById('cart-count').textContent = '0';
+                document.getElementById('summary-count').textContent = '0';
                 updateTotals();
                 return;
             }
 
             cartItems.forEach((item, index) => {
-                const itemTotal = item.price * item.qty;
+                const price = Number(item.price);
+                const quantity = Number(item.qty);
+                const itemTotal = price * quantity;
                 subtotal += itemTotal;
-                totalItems += item.qty;
+                totalItems += quantity;
 
-                // Make sure badge properties exist for items from real localStorage
-                const badgeText = item.badge || 'Handcrafted';
-                const badgeClass = item.badgeClass || 'badge-craft';
+                const badgeText = item.is_made_to_order ? 'Made to Order' : 'Handcrafted';
+                const badgeClass = item.is_made_to_order ? 'badge-mto' : 'badge-craft';
                 const img = item.img || 'https://images.unsplash.com/photo-1610189013948-4fb65144b6c3?w=80&h=80&fit=crop';
                 const artisan = item.artisan || 'Local Artisan';
 
                 container.innerHTML += `
                     <div class="cart-item">
-                        <img src="${img}" class="cart-img" alt="${item.name}">
+                        <img src="${safe(img)}" class="cart-img" alt="${safe(item.name)}">
                         <div class="cart-details">
-                            <div class="cart-name">${item.name}</div>
-                            <div class="cart-artisan">by ${artisan}</div>
+                            <div class="cart-name">${safe(item.name)}</div>
+                            <div class="cart-artisan">by ${safe(artisan)}</div>
                             <div class="badge ${badgeClass}">${badgeText}</div>
                             <div class="cart-actions">
-                                <div class="price">₹${item.price.toLocaleString()}</div>
+                                <div class="price">₹${price.toLocaleString('en-IN')}</div>
                                 <div style="display:flex; align-items:center;">
                                     <div class="qty-selector">
                                         <button class="qty-btn" onclick="updateQty(${index}, -1)">−</button>
-                                        <input type="text" class="qty-input" value="${item.qty}" readonly>
+                                        <input type="text" class="qty-input" value="${quantity}" readonly>
                                         <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
                                     </div>
                                     <button class="remove-btn" title="Remove" onclick="removeItem(${index})">🗑️</button>
@@ -695,8 +713,8 @@
                 <div id="active-coupon-container"></div>
             `;
 
-            document.getElementById('cart-count').textContent = cartItems.length;
-            document.getElementById('summary-count').textContent = cartItems.length;
+            document.getElementById('cart-count').textContent = totalItems;
+            document.getElementById('summary-count').textContent = totalItems;
             updateTotals();
         }
 
@@ -762,23 +780,13 @@
 
             document.getElementById('summary-total').textContent = `₹${finalTotal.toLocaleString()}`;
 
-            // Handle COD disabling
             const codCard = document.getElementById('cod-card');
             const codRadio = document.getElementById('cod-radio');
             const codDesc = document.getElementById('cod-desc');
-            
-            if (finalTotal > 5000) {
-                codCard.style.opacity = '0.5';
-                codRadio.disabled = true;
-                codDesc.textContent = "COD not available for orders above ₹5,000";
-                codDesc.style.color = "var(--danger)";
-                if(codRadio.checked) document.querySelector('input[value="UPI"]').click(); // switch to UPI
-            } else {
-                codCard.style.opacity = '1';
-                codRadio.disabled = false;
-                codDesc.textContent = "Pay when your order arrives. Available below ₹5,000.";
-                codDesc.style.color = "var(--text-muted)";
-            }
+            codCard.style.opacity = '1';
+            codRadio.disabled = false;
+            codDesc.textContent = 'Demo checkout only. No online payment is processed.';
+            codDesc.style.color = 'var(--text-muted)';
         }
 
         // --- STAGE 2: CHECKOUT LOGIC ---
@@ -823,7 +831,7 @@
             document.getElementById('del-card-std').classList.toggle('selected', !isExpress);
             document.getElementById('del-card-exp').classList.toggle('selected', isExpress);
 
-            deliveryFee = isExpress ? 150 : 0;
+            deliveryFee = (subtotal >= 500 ? 0 : 99) + (isExpress ? 150 : 0);
             
             // Recalc Stage 2 totals
             let t = subtotal - discount + deliveryFee;
@@ -861,8 +869,10 @@
         }
 
         function selectPayment(labelEl) {
-            if(labelEl.id === 'cod-card' && finalTotal > 5000) return; // disabled
-            
+            if (labelEl.querySelector('input[type="radio"]').disabled) {
+                window.alert('Online payments are not connected in this demo. Please choose Cash on Delivery.');
+                return;
+            }
             document.querySelectorAll('.radio-card').forEach(el => el.classList.remove('selected'));
             labelEl.classList.add('selected');
             labelEl.querySelector('input[type="radio"]').checked = true;
@@ -904,7 +914,15 @@
             document.getElementById(id).closest('.form-group').classList.add('invalid');
         }
 
-        function placeOrder() {
+        async function placeOrder() {
+            if (!KaarigarAPI.currentUser() || KaarigarAPI.currentUser().role !== 'buyer') {
+                window.location.href = 'login.html';
+                return;
+            }
+            if (cartItems.length === 0 || cartItems.some(item => !Number.isInteger(Number(item.product_id)))) {
+                window.alert('Your cart contains no valid products. Please add products from the catalog.');
+                return;
+            }
             let isValid = true;
             
             // Basic Address Validation
@@ -913,20 +931,19 @@
             const pin = document.getElementById('addr-pin').value.trim();
             const line1 = document.getElementById('addr-line1').value.trim();
             const city = document.getElementById('addr-city').value.trim();
+            const state = document.getElementById('addr-state').value.trim();
 
             if(!name) { setError('addr-name'); isValid = false; } else clearError('addr-name');
-            if(!phone || phone.length < 10) { setError('addr-phone'); isValid = false; } else clearError('addr-phone');
-            if(!pin || pin.length !== 6) { setError('addr-pin'); isValid = false; } else clearError('addr-pin');
+            if(!/^\d{10,15}$/.test(phone)) { setError('addr-phone'); isValid = false; } else clearError('addr-phone');
+            if(!/^\d{6}$/.test(pin)) { setError('addr-pin'); isValid = false; } else clearError('addr-pin');
             if(!line1) { setError('addr-line1'); isValid = false; } else clearError('addr-line1');
+            if(!city) { setError('addr-city'); isValid = false; } else clearError('addr-city');
+            if(!state) { setError('addr-state'); isValid = false; } else clearError('addr-state');
 
-            // Payment Validation
             const payMethod = document.querySelector('input[name="payment-method"]:checked').value;
-            if (payMethod === 'UPI') {
-                const upi = document.getElementById('pay-upi').value;
-                if(!upi.includes('@')) { setError('pay-upi'); isValid = false; } else clearError('pay-upi');
-            } else if (payMethod === 'Card') {
-                const card = document.getElementById('pay-card-num').value.replace(/\s/g, '');
-                if(card.length !== 16) { setError('pay-card-num'); isValid = false; } else clearError('pay-card-num');
+            if (payMethod !== 'COD') {
+                window.alert('Online payments are not available in this demo. Choose Cash on Delivery.');
+                return;
             }
 
             if (!isValid) {
@@ -935,27 +952,53 @@
                 return;
             }
 
-            // If valid, transition to Stage 3
-            
-            // Populate Stage 3 Data
-            const d = new Date();
-            const orderId = '#KH' + Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('conf-order-id').textContent = orderId;
-            document.getElementById('conf-date').textContent = d.toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
-            document.getElementById('conf-payment').textContent = payMethod;
-            
+            const button = document.querySelector('#stage-2 .summary-box button');
+            button.disabled = true;
+            button.textContent = 'Placing order...';
             const isExp = document.querySelector('input[name="delivery-speed"][value="express"]').checked;
-            document.getElementById('conf-delivery').textContent = document.getElementById(isExp ? 'date-exp' : 'date-std').textContent + ' 2025';
-            
-            document.getElementById('conf-address').textContent = `${name}, ${line1}, ${city} - ${pin}`;
-            document.getElementById('conf-total').textContent = `₹${(subtotal - discount + deliveryFee).toLocaleString()}`;
-
-            // Populate artisan list
-            const uniqueArtisans = [...new Set(cartItems.map(item => item.artisan || 'Artisan'))];
+            const address2 = document.getElementById('addr-line2').value.trim();
+            let result;
+            try {
+                result = await KaarigarAPI.request('/orders', {
+                    method: 'POST',
+                    body: {
+                        items: cartItems.map(item => ({ product_id: Number(item.product_id), quantity: Number(item.qty) })),
+                        payment_method: 'COD',
+                        delivery_type: isExp ? 'express' : 'standard',
+                        delivery_name: name,
+                        delivery_phone: phone,
+                        delivery_address1: line1,
+                        delivery_address2: address2,
+                        delivery_city: city,
+                        delivery_state: state,
+                        delivery_pincode: pin,
+                        coupon_code: couponApplied ? 'KAARIGAR10' : ''
+                    }
+                });
+            } catch (error) {
+                window.alert(error.message);
+                button.disabled = false;
+                button.textContent = 'Place Order';
+                return;
+            }
+            const order = result.order;
+            document.getElementById('conf-order-id').textContent = order.order_number;
+            document.getElementById('conf-date').textContent = new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('conf-payment').textContent = 'Cash on Delivery';
+            document.getElementById('conf-delivery').textContent = order.estimated_delivery
+                ? new Date(order.estimated_delivery).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+                : 'To be confirmed';
+            document.getElementById('conf-address').textContent = `${name}, ${line1}${address2 ? `, ${address2}` : ''}, ${city} - ${pin}`;
+            document.getElementById('conf-total').textContent = `₹${Number(order.total_amount).toLocaleString('en-IN')}`;
             const ul = document.getElementById('artisan-list');
             ul.innerHTML = '';
-            uniqueArtisans.forEach(a => {
-                ul.innerHTML += `<li><strong>${a}</strong> will begin preparing your order shortly.</li>`;
+            [...new Set((order.items || []).map(item => item.artisan_name || 'Artisan'))].forEach(artisan => {
+                const li = document.createElement('li');
+                const strong = document.createElement('strong');
+                strong.textContent = artisan;
+                li.appendChild(strong);
+                li.append(' will begin preparing your order shortly.');
+                ul.appendChild(li);
             });
 
             // Switch UI
@@ -969,7 +1012,6 @@
             
             window.scrollTo(0, 0);
 
-            // Clear Cart
             localStorage.removeItem('cart');
             cartItems = [];
 

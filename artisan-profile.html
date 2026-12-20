@@ -1213,8 +1213,77 @@
         </div>
     </div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
+        let currentArtisan = null;
+
+        async function loadArtisanProfile() {
+            const params = new URLSearchParams(window.location.search);
+            let artisanId = params.get('id');
+            try {
+                if (!artisanId) {
+                    const products = await KaarigarAPI.request('/products?limit=1');
+                    artisanId = products.products && products.products[0] && products.products[0].artisan.id;
+                    if (!artisanId) throw new Error('No artisan profiles are available yet.');
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('id', artisanId);
+                    window.history.replaceState({}, '', url);
+                }
+                const result = await KaarigarAPI.request(`/artisans/${encodeURIComponent(artisanId)}`);
+                currentArtisan = result.artisan;
+                document.querySelector('.profile-header-section').hidden = false;
+                document.querySelectorAll('.section-wrapper').forEach(section => { section.hidden = false; });
+                const safe = KaarigarAPI.escapeHTML;
+                document.querySelector('.name-row h1').textContent = currentArtisan.full_name;
+                document.querySelector('.craft-specialty').textContent = currentArtisan.craft_type || 'Handcrafted goods';
+                document.querySelector('.profile-meta span:first-child').textContent =
+                    `📍 ${[currentArtisan.village || currentArtisan.city, currentArtisan.state].filter(Boolean).join(', ')}`;
+                document.querySelector('.profile-photo').src = KaarigarAPI.imageURL(currentArtisan.profile_image) || document.querySelector('.profile-photo').src;
+                document.querySelector('.profile-photo').alt = currentArtisan.full_name;
+                document.querySelector('.story-content p').textContent = currentArtisan.bio || 'This artisan has not added a story yet.';
+                document.querySelector('.craft-details-card .detail-item:nth-child(1) p').textContent = currentArtisan.craft_type || 'Traditional craft';
+                document.querySelector('.craft-details-card .detail-item:nth-child(2) p').textContent = `${Number(currentArtisan.experience_years || 0)} years`;
+                document.querySelector('.craft-details-card .detail-item:nth-child(3) p').textContent =
+                    Array.isArray(currentArtisan.languages) ? currentArtisan.languages.join(', ') : 'Not specified';
+                const counters = document.querySelectorAll('.stats-row .counter');
+                counters[0].textContent = result.products.length;
+                counters[1].textContent = Number(currentArtisan.total_sales || 0);
+                counters[2].textContent = Number(currentArtisan.response_rate || 0);
+                const productGrid = document.getElementById('artisan-product-grid');
+                productGrid.innerHTML = result.products.length ? result.products.map(product => {
+                    const image = KaarigarAPI.imageURL(product.primary_image) || 'https://images.unsplash.com/photo-1610189013948-4fb65144b6c3?w=400&h=400&fit=crop';
+                    return `<a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="product-card" data-category="${safe(product.category || '')} ${product.is_made_to_order ? 'Made to Order' : ''}">
+                        <div class="product-img-box"><img src="${safe(image)}" alt="${safe(product.title)}" style="width:100%;height:100%;object-fit:cover"></div>
+                        <div class="product-details"><h3 class="product-name">${safe(product.title)}</h3>
+                            <div class="product-bottom"><span class="product-price">₹${Number(product.price).toLocaleString('en-IN')}</span>
+                            <span class="product-rating">${Number(product.rating_avg || 0).toFixed(1)} ★</span></div>
+                        </div>
+                    </a>`;
+                }).join('') : '<p>This artisan has no active products yet.</p>';
+                document.getElementById('artisan-product-grid').closest('.section-wrapper').querySelector('.section-title').textContent =
+                    `${currentArtisan.full_name}'s Products (${result.products.length})`;
+                document.querySelector('.profile-actions .btn-primary').textContent = `Message ${currentArtisan.full_name.split(' ')[0]}`;
+                const followButton = document.getElementById('follow-btn');
+                followButton.textContent = currentArtisan.is_following ? 'Following ✓' : 'Follow';
+                followButton.classList.toggle('following', currentArtisan.is_following);
+                const user = KaarigarAPI.currentUser();
+                const isOwner = user && user.role === 'artisan' && Number(user.id) === Number(currentArtisan.id);
+                document.getElementById('edit-banner').style.display = isOwner ? 'block' : 'none';
+                if (isOwner) document.body.classList.add('has-banner');
+                document.title = `${currentArtisan.full_name} | KaarigarHub`;
+            } catch (error) {
+                const productGrid = document.getElementById('artisan-product-grid');
+                const productSection = productGrid.closest('.section-wrapper');
+                document.querySelector('.profile-header-section').hidden = true;
+                document.querySelectorAll('.section-wrapper').forEach(section => { section.hidden = true; });
+                productSection.hidden = false;
+                productSection.querySelector('.section-title').textContent = 'Could not load artisan profile';
+                productGrid.innerHTML = `<p role="alert">${KaarigarAPI.escapeHTML(error.message)}</p>`;
+            }
+        }
+
         // Add cart count updater
         function updateNavCart() {
             const cart = JSON.parse(localStorage.getItem('cart')) || [];
@@ -1225,47 +1294,29 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             updateNavCart();
-            
-            // Product Cards click -> product-detail.html
-            document.querySelectorAll('.product-card').forEach(card => {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', (e) => {
-                    window.location.href = 'product-detail.html';
-                });
-            });
-            
-            // --- 1. Edit Profile Banner Check ---
-            // If localStorage flag isArtisan === 'true', simulate this being the logged in user's profile
-            // For demo purposes, we will uncomment this line below to test the banner
-            // localStorage.setItem('isArtisan', 'true'); 
-            
-            const isArtisan = localStorage.getItem('isArtisan') === 'true';
-            if (isArtisan) {
-                document.getElementById('edit-banner').style.display = 'block';
-                document.body.classList.add('has-banner'); // Adjusts sticky navbar position
-            }
+            document.getElementById('edit-banner').style.display = 'none';
+            document.querySelector('.profile-header-section').hidden = true;
+            document.querySelectorAll('.section-wrapper').forEach(section => { section.hidden = true; });
+            const productGrid = document.getElementById('artisan-product-grid');
+            productGrid.closest('.section-wrapper').hidden = false;
+            productGrid.innerHTML = '<p>Loading artisan profile...</p>';
+            loadArtisanProfile();
 
-            // --- 2. Follow Button Logic ---
-            const followBtn = document.getElementById('follow-btn');
-            // Check saved state
-            let isFollowing = localStorage.getItem('following_priya') === 'true';
-            
-            function updateFollowUI() {
-                if (isFollowing) {
-                    followBtn.textContent = 'Following ✓';
-                    followBtn.classList.add('following');
-                } else {
-                    followBtn.textContent = 'Follow';
-                    followBtn.classList.remove('following');
+            document.getElementById('follow-btn').addEventListener('click', async () => {
+                if (!currentArtisan) return;
+                if (!KaarigarAPI.currentUser()) {
+                    window.location.href = `login.html?next=${encodeURIComponent(window.location.href)}`;
+                    return;
                 }
-            }
-            
-            updateFollowUI(); // Initial set
-            
-            followBtn.addEventListener('click', () => {
-                isFollowing = !isFollowing;
-                localStorage.setItem('following_priya', isFollowing);
-                updateFollowUI();
+                try {
+                    const result = await KaarigarAPI.request(`/artisans/${encodeURIComponent(currentArtisan.id)}/follow`, { method: 'POST' });
+                    currentArtisan.is_following = result.following;
+                    const button = document.getElementById('follow-btn');
+                    button.textContent = result.following ? 'Following ✓' : 'Follow';
+                    button.classList.toggle('following', result.following);
+                } catch (error) {
+                    window.alert(error.message);
+                }
             });
 
             // --- 3. Number Counter Animation ---
@@ -1340,14 +1391,9 @@
 
         // --- 6. Chat Modal Logic ---
         function openChatModal() {
-            // Check if user is logged in
-            const isLoggedIn = localStorage.getItem('user') !== null;
-
-            if (isLoggedIn) {
-                window.location.href = 'messages.html';
-            } else {
-                window.location.href = 'login.html';
-            }
+            if (!currentArtisan) return;
+            const destination = `messages.html?receiver_id=${encodeURIComponent(currentArtisan.id)}`;
+            window.location.href = KaarigarAPI.currentUser() ? destination : `login.html?next=${encodeURIComponent(destination)}`;
         }
 
         function closeModal(modalId) {
@@ -1368,10 +1414,9 @@
         function sendMessage() {
             const text = document.getElementById('chat-message').value.trim();
             if (text) {
-                document.getElementById('chat-message').value = '';
-                updateChatCharCount();
-                closeModal('chat-modal');
-                alert("Message sent to Priya Sharma!"); // Simple alert since toast isn't requested here
+                if (!currentArtisan) return;
+                const destination = `messages.html?receiver_id=${encodeURIComponent(currentArtisan.id)}`;
+                window.location.href = KaarigarAPI.currentUser() ? destination : `login.html?next=${encodeURIComponent(destination)}`;
             }
         }
     </script>

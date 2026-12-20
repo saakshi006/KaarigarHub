@@ -901,6 +901,8 @@
     <!-- TOAST NOTIFICATION -->
     <div class="toast" id="toast">Notification</div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
         // --- Data Mocking ---
@@ -1031,24 +1033,54 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             updateNavCart();
-            // Check login (bypass for demo purposes if null)
-            if (localStorage.getItem('user') === null && localStorage.getItem('isArtisan') === null) {
-                window.location.href = 'login.html';
+            const user = KaarigarAPI.currentUser();
+            if (!user || !localStorage.getItem('authToken')) {
+                window.location.href = `login.html?next=${encodeURIComponent('messages.html' + window.location.search)}`;
+                return;
             }
 
-            // Set user profile in navbar
-            const userName = localStorage.getItem('user') || 'You';
+            const userName = user.full_name;
             document.getElementById('nav-user-name').textContent = userName;
             document.getElementById('nav-user-avatar').textContent = userName.charAt(0).toUpperCase();
-
-            // Show Dashboard link if Artisan
-            if (localStorage.getItem('isArtisan') === 'true') {
+            if (user.role === 'artisan') {
                 document.getElementById('nav-dashboard-link').style.display = 'block';
             }
 
-            renderConversationList();
             renderQuickReplies();
-            updateTotalUnreadBadge();
+            loadConversations().then(async () => {
+                const params = new URLSearchParams(window.location.search);
+                const receiverId = Number(params.get('receiver_id'));
+                if (Number.isInteger(receiverId) && receiverId > 0) {
+                    let conversation = conversationsData.find(item => Number(item.other_user.id) === receiverId);
+                    if (!conversation) {
+                        const artisan = await KaarigarAPI.request(`/artisans/${receiverId}`);
+                        const productId = Number(params.get('product_id')) || null;
+                        conversation = {
+                            id: `new-${receiverId}`,
+                            receiver_id: receiverId,
+                            product_id: productId,
+                            type: user.role === 'artisan' ? 'selling' : 'buying',
+                            name: artisan.artisan.full_name,
+                            initials: artisan.artisan.full_name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
+                            color: '#C4622D',
+                            product: productId ? (await KaarigarAPI.request(`/products/${productId}`)).product.title : 'General inquiry',
+                            img: KaarigarAPI.imageURL(artisan.artisan.profile_image),
+                            time: 'New conversation',
+                            unread: 0,
+                            lastMsg: 'Start a conversation',
+                            messages: []
+                        };
+                        conversation.other_user = artisan.artisan;
+                        conversationsData.unshift(conversation);
+                    }
+                    openConversation(conversation.id);
+                }
+                renderConversationList();
+                updateTotalUnreadBadge();
+            }).catch(error => {
+                document.getElementById('conv-list-container').textContent = error.message;
+                window.alert(error.message);
+            });
 
             // Setup emoji picker outside click
             document.addEventListener('click', (e) => {
@@ -1093,15 +1125,15 @@
                 card.onclick = () => openConversation(c.id);
                 
                 card.innerHTML = `
-                    <div class="conv-avatar-circle" style="background:${c.color}">${c.initials}</div>
+                    <div class="conv-avatar-circle" style="background:${KaarigarAPI.escapeHTML(c.color)}">${KaarigarAPI.escapeHTML(c.initials)}</div>
                     <div class="conv-info">
                         <div class="conv-top-row">
-                            <div class="conv-name">${c.name}</div>
-                            <div class="conv-time">${c.time}</div>
+                            <div class="conv-name">${KaarigarAPI.escapeHTML(c.name)}</div>
+                            <div class="conv-time">${KaarigarAPI.escapeHTML(c.time)}</div>
                         </div>
-                        <div class="conv-product">${c.product}</div>
+                        <div class="conv-product">${KaarigarAPI.escapeHTML(c.product)}</div>
                         <div class="conv-bottom-row">
-                            <div class="conv-preview-text">${c.lastMsg}</div>
+                            <div class="conv-preview-text">${KaarigarAPI.escapeHTML(c.lastMsg)}</div>
                             ${badgeHTML}
                         </div>
                     </div>
@@ -1123,19 +1155,31 @@
         }
 
         // --- Open Conversation ---
-        function openConversation(id) {
+        async function openConversation(id) {
             currentConvId = id;
-            
-            // Find data
             const conv = conversationsData.find(c => c.id === id);
-            
-            // Mark read
-            if (conv.unread > 0) {
-                conv.unread = 0;
-                updateTotalUnreadBadge();
+            if (!conv) return;
+
+            if (!String(id).startsWith('new-')) {
+                try {
+                    const result = await KaarigarAPI.request(`/messages/conversations/${encodeURIComponent(id)}`);
+                    conv.messages = result.messages.map(message => ({
+                        sender: message.is_mine ? 'you' : 'other',
+                        text: message.message_text,
+                        time: new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        read: message.is_read
+                    }));
+                    conv.unread = 0;
+                    if (result.product) {
+                        conv.product = result.product.title;
+                        conv.img = KaarigarAPI.imageURL(result.product.primary_image) || conv.img;
+                    }
+                    updateTotalUnreadBadge();
+                } catch (error) {
+                    window.alert(error.message);
+                    return;
+                }
             }
-            
-            // Re-render list to update active state and remove badge
             renderConversationList();
 
             // Show middle panel, hide default state
@@ -1180,8 +1224,8 @@
                     
                     container.innerHTML += `
                         <div class="message-bubble ${bubbleClass}">
-                            <div class="bubble-text">${msg.text}</div>
-                            <div class="bubble-meta">${msg.time} ${readHtml}</div>
+                            <div class="bubble-text">${KaarigarAPI.escapeHTML(msg.text)}</div>
+                            <div class="bubble-meta">${KaarigarAPI.escapeHTML(msg.time)} ${readHtml}</div>
                         </div>
                     `;
                 }
@@ -1191,8 +1235,30 @@
             container.scrollTop = container.scrollHeight;
         }
 
+        async function loadConversations() {
+            const result = await KaarigarAPI.request('/messages/conversations');
+            const user = KaarigarAPI.currentUser();
+            conversationsData = result.conversations.map(item => ({
+                id: item.conversation_id,
+                type: user.role === 'artisan' ? 'selling' : 'buying',
+                name: item.other_user.full_name,
+                initials: item.other_user.full_name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase(),
+                color: '#C4622D',
+                product: item.product ? item.product.title : 'General inquiry',
+                img: KaarigarAPI.imageURL(item.product && item.product.primary_image || item.other_user.profile_image),
+                time: new Date(item.last_message.created_at).toLocaleDateString(),
+                unread: Number(item.unread_count || 0),
+                lastMsg: item.last_message.text,
+                messages: [],
+                other_user: item.other_user,
+                product_id: item.product && item.product.id
+            }));
+            renderConversationList();
+            updateTotalUnreadBadge();
+        }
+
         function updateTotalUnreadBadge() {
-            const total = conversationsData.reduce((sum, c) => sum + c.unread, 0);
+            const total = conversationsData.reduce((sum, c) => sum + Number(c.unread || 0), 0);
             const badge = document.getElementById('total-unread-badge');
             if (total > 0) {
                 badge.style.display = 'block';
@@ -1246,58 +1312,34 @@
             }
         }
 
-        function sendMessage() {
+        async function sendMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text || !currentConvId) return;
 
             const conv = conversationsData.find(c => c.id === currentConvId);
-            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-            
-            // Add sent message
-            conv.messages.push({ sender: 'you', text: text, time: time, read: false });
-            conv.lastMsg = text;
-            conv.time = 'Just now';
-            
-            // Reset input
-            input.value = '';
-            input.style.height = 'auto';
-            
-            renderMessages();
-            renderConversationList(); // Update preview
-            
-            // Simulate Typing Indicator & Auto Reply
-            simulateReply(conv);
-        }
-
-        function simulateReply(conv) {
-            const container = document.getElementById('chat-messages-area');
-            const typingIndicator = document.getElementById('typing-indicator');
-            
-            setTimeout(() => {
-                if(currentConvId === conv.id) {
-                    typingIndicator.style.display = 'flex';
-                    container.appendChild(typingIndicator); // move to bottom
-                    container.scrollTop = container.scrollHeight;
-                }
-                
-                setTimeout(() => {
-                    if(currentConvId === conv.id) {
-                        typingIndicator.style.display = 'none';
-                        const replyTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-                        const randomReply = quickRepliesList[Math.floor(Math.random() * quickRepliesList.length)];
-                        
-                        conv.messages.push({ sender: 'other', text: randomReply, time: replyTime });
-                        conv.lastMsg = randomReply;
-                        
-                        // Mark our last message as read now
-                        conv.messages.forEach(m => { if(m.sender === 'you') m.read = true; });
-                        
-                        renderMessages();
-                        renderConversationList();
+            if (!conv) return;
+            const recipientId = Number(conv.receiver_id || (conv.other_user && conv.other_user.id));
+            if (!Number.isInteger(recipientId) || recipientId <= 0) {
+                window.alert('This conversation has no valid recipient.');
+                return;
+            }
+            try {
+                const result = await KaarigarAPI.request('/messages/send', {
+                    method: 'POST',
+                    body: {
+                        receiver_id: recipientId,
+                        product_id: conv.product_id || null,
+                        message_text: text
                     }
-                }, 3000);
-            }, 2000);
+                });
+                input.value = '';
+                input.style.height = 'auto';
+                await loadConversations();
+                await openConversation(result.message.conversation_id);
+            } catch (error) {
+                window.alert(error.message);
+            }
         }
 
         function showToast(message) {

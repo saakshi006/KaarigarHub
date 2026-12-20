@@ -1291,8 +1291,66 @@
     <!-- TOAST NOTIFICATION -->
     <div class="toast" id="toast">Added to cart! 🛍️</div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
+        let currentProduct = null;
+        const productId = new URLSearchParams(window.location.search).get('id');
+
+        async function loadProduct() {
+            const productMain = document.querySelector('.product-main');
+            const reviews = document.querySelector('.reviews-section');
+            const similarProducts = document.querySelector('.similar-products');
+            productMain.hidden = true;
+            if (reviews) reviews.hidden = true;
+            if (similarProducts) similarProducts.hidden = true;
+            try {
+                const result = productId
+                    ? await KaarigarAPI.request(`/products/${encodeURIComponent(productId)}`)
+                    : await KaarigarAPI.request('/products?limit=1');
+                currentProduct = result.product || (result.products && result.products[0]);
+                if (!currentProduct) throw new Error('No products are available yet.');
+                if (!productId) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('id', currentProduct.id);
+                    window.history.replaceState({}, '', url);
+                }
+
+                const safe = KaarigarAPI.escapeHTML;
+                const images = currentProduct.images || [];
+                const primaryImage = KaarigarAPI.imageURL(images.find(image => image.is_primary)?.image_url || images[0]?.image_url);
+                if (primaryImage) document.getElementById('main-product-img').src = primaryImage;
+                document.querySelector('.product-title').textContent = currentProduct.title;
+                document.querySelector('.product-artisan-link').textContent = `by ${currentProduct.artisan.full_name}`;
+                document.querySelector('.product-artisan-link').href = `artisan-profile.html?id=${encodeURIComponent(currentProduct.artisan.id)}`;
+                document.querySelector('.location').textContent = `📍 ${[currentProduct.artisan.city, currentProduct.artisan.state].filter(Boolean).join(', ')}`;
+                document.querySelector('.rating').innerHTML = `${Number(currentProduct.rating_avg || 0).toFixed(1)} ★ <span class="review-count">(${Number(currentProduct.rating_count || 0)} reviews)</span>`;
+                document.querySelector('.price').textContent = `₹${Number(currentProduct.price).toLocaleString('en-IN')}`;
+                document.querySelector('.short-desc').textContent = currentProduct.short_description || currentProduct.description || '';
+                document.querySelector('.stock-info').textContent = currentProduct.stock > 0 ? `${currentProduct.stock} in stock` : 'Currently out of stock';
+                document.getElementById('qty-input').max = Math.max(1, Number(currentProduct.stock || 1));
+                document.querySelectorAll('.artisan-info-top h4')[0].textContent = currentProduct.artisan.full_name;
+                document.querySelector('.artisan-bio').textContent = currentProduct.artisan.bio || 'Meet the artisan behind this handmade product.';
+                document.querySelector('.artisan-actions .btn-outline').href = `artisan-profile.html?id=${encodeURIComponent(currentProduct.artisan.id)}`;
+                document.querySelector('.product-main').dataset.productId = currentProduct.id;
+                productMain.hidden = false;
+                if (reviews) reviews.hidden = false;
+                if (similarProducts) similarProducts.hidden = false;
+                if (images.length > 0) {
+                    const thumbRow = document.querySelector('.thumbnail-row');
+                    thumbRow.innerHTML = images.map((image, index) => {
+                        const url = KaarigarAPI.imageURL(image.image_url);
+                        return `<div class="thumbnail ${index === 0 ? 'active' : ''}" onclick="swapImage(this, '${safe(url)}')"><img src="${safe(url)}" alt="${safe(currentProduct.title)} image ${index + 1}"></div>`;
+                    }).join('');
+                }
+                document.title = `${currentProduct.title} | KaarigarHub`;
+            } catch (error) {
+                productMain.hidden = false;
+                productMain.innerHTML = `<p role="alert">${KaarigarAPI.escapeHTML(error.message)}</p>`;
+            }
+        }
+
         // --- Gallery Swap ---
         function swapImage(thumbElement, src) {
             // Update main image source
@@ -1304,9 +1362,19 @@
         }
 
         // --- Wishlist Toggle ---
-        function toggleMainWishlist() {
+        async function toggleMainWishlist() {
             const btn = document.getElementById('wishlist-btn');
-            btn.classList.toggle('active');
+            if (!currentProduct) return;
+            if (!KaarigarAPI.currentUser()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            try {
+                const result = await KaarigarAPI.request(`/products/${encodeURIComponent(currentProduct.id)}/wishlist`, { method: 'POST' });
+                btn.classList.toggle('active', result.wishlisted);
+            } catch (error) {
+                window.alert(error.message);
+            }
         }
 
         // --- Quantity Logic ---
@@ -1346,18 +1414,14 @@
 
         // --- Add to Cart Logic ---
         function addToCart() {
-            // Get current quantity
-            const qty = parseInt(document.getElementById('qty-input').value);
-            
-            // Simple mockup of saving to localStorage
-            let cart = JSON.parse(localStorage.getItem('cart')) || [];
-            cart.push({
-                id: 'p1',
-                name: 'Banarasi Silk Saree',
-                price: 3500,
-                qty: qty
-            });
-            localStorage.setItem('cart', JSON.stringify(cart));
+            const qty = parseInt(document.getElementById('qty-input').value, 10);
+            if (!currentProduct) return;
+            try {
+                KaarigarAPI.addToCart(currentProduct, qty);
+            } catch (error) {
+                window.alert(error.message);
+                return;
+            }
             updateNavCart();
 
             // Show Toast Notification
@@ -1372,12 +1436,10 @@
 
         // --- Message Logic ---
         function openChatModal() {
-            const isLoggedIn = localStorage.getItem('user') !== null;
-            if (isLoggedIn) {
-                window.location.href = 'messages.html';
-            } else {
-                window.location.href = 'login.html';
-            }
+            const destination = currentProduct
+                ? `messages.html?receiver_id=${encodeURIComponent(currentProduct.artisan.id)}&product_id=${encodeURIComponent(currentProduct.id)}`
+                : 'messages.html';
+            window.location.href = KaarigarAPI.currentUser() ? destination : `login.html?next=${encodeURIComponent(destination)}`;
         }
         function closeModal(modalId) {
             document.getElementById(modalId).classList.remove('active');
@@ -1414,6 +1476,7 @@
         // Intersection Observer to trigger width animation when scrolled into view
         document.addEventListener('DOMContentLoaded', () => {
             updateNavCart();
+            loadProduct();
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {

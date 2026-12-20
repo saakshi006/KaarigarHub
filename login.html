@@ -641,6 +641,8 @@
         </div>
     </div>
 
+    <script src="api-config.js"></script>
+    <script src="api.js"></script>
     <!-- JAVASCRIPT LOGIC -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -724,7 +726,7 @@
             return re.test(email);
         }
 
-        function handleLoginSubmit(event) {
+        async function handleLoginSubmit(event) {
             event.preventDefault();
             clearErrors('form-login');
             let isValid = true;
@@ -742,21 +744,22 @@
             }
 
             if (isValid) {
-                // Set a mock user
-                localStorage.setItem('user', email.split('@')[0]);
-                
-                // For demonstration, if email contains 'artisan', 'seller', or 'priya', log them in as an artisan
-                if (email.toLowerCase().includes('artisan') || email.toLowerCase().includes('seller') || email.toLowerCase().includes('priya')) {
-                    localStorage.setItem('isArtisan', 'true');
-                    window.location.href = 'dashboard.html';
-                } else {
-                    localStorage.removeItem('isArtisan');
-                    window.location.href = 'index.html';
+                try {
+                    const result = await KaarigarAPI.request('/auth/login', {
+                        method: 'POST',
+                        body: { email, password }
+                    });
+                    KaarigarAPI.saveAuth(result);
+                    const next = new URLSearchParams(window.location.search).get('next');
+                    const safeNext = next && /^[a-z-]+\.html(?:\?.*)?$/.test(next) ? next : null;
+                    window.location.href = safeNext || (result.user.role === 'artisan' ? 'dashboard.html' : 'index.html');
+                } catch (error) {
+                    window.alert(error.message);
                 }
             }
         }
 
-        function handleSignupSubmit(event, type) {
+        async function handleSignupSubmit(event, type) {
             event.preventDefault();
             const formId = `form-signup-${type}`;
             clearErrors(formId);
@@ -776,9 +779,35 @@
                 if (!terms) { showError('buyer-terms'); isValid = false; }
 
                 if (isValid) {
-                    localStorage.setItem('user', name);
-                    localStorage.removeItem('isArtisan');
-                    window.location.href = 'index.html';
+                    const stateByCity = {
+                        Mumbai: 'Maharashtra',
+                        Delhi: 'Delhi',
+                        Bangalore: 'Karnataka',
+                        Chennai: 'Tamil Nadu',
+                        Kolkata: 'West Bengal',
+                        Hyderabad: 'Telangana',
+                        Jaipur: 'Rajasthan',
+                        Ahmedabad: 'Gujarat',
+                        Pune: 'Maharashtra',
+                        Other: 'Other'
+                    };
+                    try {
+                        const result = await KaarigarAPI.request('/auth/register/buyer', {
+                            method: 'POST',
+                            body: {
+                                full_name: name,
+                                email,
+                                password,
+                                city,
+                                state: stateByCity[city],
+                                phone: document.getElementById('buyer-phone').value.trim()
+                            }
+                        });
+                        KaarigarAPI.saveAuth(result);
+                        window.location.href = 'index.html';
+                    } catch (error) {
+                        window.alert(error.message);
+                    }
                 }
             } 
             else if (type === 'artisan') {
@@ -803,9 +832,26 @@
                 if (!terms) { showError('artisan-terms'); isValid = false; }
 
                 if (isValid) {
-                    localStorage.setItem('user', name);
-                    localStorage.setItem('isArtisan', 'true');
-                    window.location.href = 'dashboard.html';
+                    try {
+                        const result = await KaarigarAPI.request('/auth/register/artisan', {
+                            method: 'POST',
+                            body: {
+                                full_name: name,
+                                email,
+                                password,
+                                craft_type: craft,
+                                village,
+                                state,
+                                whatsapp,
+                                phone: whatsapp,
+                                bio
+                            }
+                        });
+                        KaarigarAPI.saveAuth(result);
+                        window.location.href = 'dashboard.html';
+                    } catch (error) {
+                        window.alert(error.message);
+                    }
                 }
             }
         }

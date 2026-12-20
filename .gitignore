@@ -1,2 +1,18 @@
+# Node dependencies
+**/node_modules/
+kaarigar-hub-backend/node_modules/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+kaarigar-hub-backend/.env
+
+# Runtime uploads and logs
+kaarigar-hub-backend/uploads/
+*.log
+npm-debug.log*
+
+# OS files
 .DS_Store
 Thumbs.db
