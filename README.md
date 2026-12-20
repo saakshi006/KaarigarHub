@@ -25,7 +25,7 @@ Kaarigar Hub is a full-stack marketplace demo connecting artisans and buyers. It
 ## Run Locally
 
 1. Create a PostgreSQL database.
-2. Copy `kaarigar-hub-backend/.env.example` to `kaarigar-hub-backend/.env` and fill in your database credentials and a private `JWT_SECRET`. *(Never commit `.env` files or real credentials.)*
+2. Copy `kaarigar-hub-backend/.env.example` to `kaarigar-hub-backend/.env` and fill in your database credentials and a private `JWT_SECRET`. 
 3. On a fresh database only, initialize the schema by running `kaarigar-hub-backend/setup/database.sql`. **Note: This script drops existing tables before recreating them.**
 4. From the project root, install dependencies and start the API:
 
